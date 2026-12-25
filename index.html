@@ -1266,10 +1266,10 @@
     <div id="start-screen">
         <div class="start-badge">8-BIT EDITION · PIXEL CHRISTMAS &amp; 1% SSR GACHA</div>
         <div class="start-title">MERRY<br>CHRISTMAS</div>
-        <div class="start-caption">内置 8-Bit 圣诞乐曲、3D 像素圣诞树与 33 款梗图星海盲盒！每日 3 次盲盒抽签（写愿望 +1 次），抽中 1% 隐藏 SSR 代表你的圣诞愿望必将实现！</div>
+        <div class="start-caption">内置 8-Bit 圣诞乐曲、3D 像素圣诞树与 33 款梗图星海盲盒！圣诞节特惠：每位访客每日独立享 20 次盲盒抽签（写愿望 +1 次），抽中 1% 隐藏 SSR 代表你的圣诞愿望必将实现！</div>
         <div class="start-features">
             <span class="feature-chip">8-Bit 圣诞 BGM + 豪华中奖音效</span>
-            <span class="feature-chip">每日 3 抽 · 许愿 +1 次额度</span>
+            <span class="feature-chip">圣诞福利 · 每人每日 20 抽（许愿 +1）</span>
             <span class="feature-chip">1% 隐藏 SSR = 愿望必实现</span>
             <span class="feature-chip">低延迟 AI 手势隔空操控</span>
         </div>
@@ -1323,7 +1323,7 @@
             <div class="guide-title">
                 <span class="guide-title-left">
                     <span>手势 / 快捷键</span>
-                    <span class="guide-title-quota" id="guide-title-quota">盲盒 3</span>
+                    <span class="guide-title-quota" id="guide-title-quota">盲盒 20</span>
                 </span>
                 <button type="button" class="guide-toggle-btn" id="guide-toggle-btn" aria-expanded="true" title="收起或展开手势说明（快捷键 H）">─ 收起</button>
             </div>
@@ -1332,7 +1332,7 @@
                 <button type="button" class="guide-item" data-mode="meme" id="meme-mode-btn" title="从星海里抓出一张表情包，再按 2 换下一张"><span class="guide-key">☝️ 食指 / 2</span> <span id="meme-mode-label">星海捞张表情包</span></button>
                 <button type="button" class="guide-item" data-mode="heart"><span class="guide-key">✌️ 比耶 / 3</span> 敷衍比个塑料心</button>
                 <button type="button" class="guide-item" data-mode="scatter"><span class="guide-key">🖐️ 张手 / 4</span> 原地炸成像素海</button>
-                <button type="button" class="guide-item is-random" id="random-meme-btn" title="每日限抽 3 次，写一个愿望 +1 次，1% 抽中 SSR 代表愿望必实现"><span class="guide-key">👌 OK / 空格</span><span class="guide-random-row"><span>抽盲盒</span><span class="quota-pill" id="draw-quota-badge">剩 3 次</span></span></button>
+                <button type="button" class="guide-item is-random" id="random-meme-btn" title="每位访客每日独立 20 次盲盒抽签，写一个愿望 +1 次，1% 抽中 SSR 代表愿望必实现"><span class="guide-key">👌 OK / 空格</span><span class="guide-random-row"><span>抽盲盒</span><span class="quota-pill" id="draw-quota-badge">剩 20 次</span></span></button>
                 <div class="guide-tip">点星海块抽签 · ←→ 翻图 · H 显隐</div>
             </div>
         </div>
@@ -1395,8 +1395,8 @@
         ];
 
         const SSR_PROBABILITY = 0.01;     // 隐藏 SSR 概率严格 1%（抽中代表愿望必将实现）
-        const DAILY_FREE_DRAWS = 3;       // 每日免费盲盒抽签额度（写一个愿望 +1 次）
-        const GACHA_STORAGE_KEY = 'pixel_xmas_gacha_v1';
+        const DAILY_FREE_DRAWS = 20;      // 圣诞特惠：每位访客每日独立 20 次免费盲盒额度（本地隔离不共享，写愿望 +1 次）
+        const GACHA_STORAGE_KEY = 'pixel_xmas_gacha_v2';
 
         const MODE_META = {
             tree:    { label: '像素圣诞树', sfx: 'tree' },
@@ -3456,7 +3456,7 @@
                 this.wishDeck = new ShuffledDeck(WISH_BLESSINGS.length);
                 this.wishModalTimer = null;
 
-                // 1% SSR 盲盒抽签额度（每日 3 次基础额度，写一个愿望 +1 次，按自然日自动重置）
+                // 1% SSR 盲盒抽签额度（每位访客本地独立存储，绝不共享：每日 20 次基础额度，写愿望 +1 次，按自然日自动重置）
                 this.gacha = this.loadGachaState();
                 this.isSSRMode = false;
                 this.ssrCount = 0;
@@ -3903,15 +3903,18 @@
 
             loadGachaState() {
                 const today = this.getTodayDateKey();
-                const fresh = { date: today, remaining: DAILY_FREE_DRAWS, usedToday: 0, wishBonusToday: 0, ssrWonToday: 0 };
+                const fresh = { date: today, baseLimit: DAILY_FREE_DRAWS, remaining: DAILY_FREE_DRAWS, usedToday: 0, wishBonusToday: 0, ssrWonToday: 0 };
                 try {
                     const raw = localStorage.getItem(GACHA_STORAGE_KEY);
                     if (!raw) return fresh;
                     const parsed = JSON.parse(raw);
                     if (parsed && parsed.date === today && typeof parsed.remaining === 'number' && parsed.remaining >= 0) {
+                        const prevBase = typeof parsed.baseLimit === 'number' ? Math.floor(parsed.baseLimit) : DAILY_FREE_DRAWS;
+                        const delta = Math.max(0, DAILY_FREE_DRAWS - prevBase);
                         return {
                             date: today,
-                            remaining: Math.floor(parsed.remaining),
+                            baseLimit: DAILY_FREE_DRAWS,
+                            remaining: Math.floor(parsed.remaining) + delta,
                             usedToday: Math.max(0, Math.floor(parsed.usedToday || 0)),
                             wishBonusToday: Math.max(0, Math.floor(parsed.wishBonusToday || 0)),
                             ssrWonToday: Math.max(0, Math.floor(parsed.ssrWonToday || 0))
@@ -3928,10 +3931,10 @@
             }
 
             syncQuotaUI() {
-                // 跨午夜自动刷新每日 3 次基础额度
+                // 跨午夜自动刷新每位访客独立的每日 20 次基础额度
                 const today = this.getTodayDateKey();
                 if (this.gacha.date !== today) {
-                    this.gacha = { date: today, remaining: DAILY_FREE_DRAWS, usedToday: 0, wishBonusToday: 0, ssrWonToday: 0 };
+                    this.gacha = { date: today, baseLimit: DAILY_FREE_DRAWS, remaining: DAILY_FREE_DRAWS, usedToday: 0, wishBonusToday: 0, ssrWonToday: 0 };
                     this.saveGachaState();
                 }
                 const rem = this.gacha.remaining;
@@ -4218,13 +4221,13 @@
                 if (playSoundKind) this.sfx.play(playSoundKind);
             }
 
-            // 盲盒抽签：每日 3 次基础额度，写愿望 +1 次，严格 1% 概率爆出隐藏 SSR（代表愿望必实现！）
+            // 盲盒抽签：每位访客每日独立 20 次基础额度，写愿望 +1 次，严格 1% 概率爆出隐藏 SSR（代表愿望必实现！）
             // 支持直接点击星海里的某颗像素块（forcedStarIdx），从点击位置当场抓出盲盒！
             showRandomMeme(interactive = false, forcedStarIdx = -1) {
                 this.syncQuotaUI();
                 if (this.gacha.remaining <= 0) {
                     this.sfx.play('empty');
-                    this.showWishToast('今日 3 次盲盒额度已用完！去下方写个圣诞愿望，立刻 +1 次抽签机会 ✨', 3600);
+                    this.showWishToast('今日 20 次盲盒额度已用完！去下方写个圣诞愿望，立刻 +1 次抽签机会 ✨', 3600);
                     this.nudgeWishInput(interactive);
                     if (this.dom.memeSpeechBox.classList.contains('visible')) {
                         this.dom.speechMeta.classList.add('is-empty');
