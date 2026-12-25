@@ -351,6 +351,19 @@
             background: rgba(92, 225, 230, 0.14);
         }
 
+        .pixel-btn.is-gold {
+            color: #fff6b3;
+            border-color: var(--gold);
+            background: linear-gradient(180deg, rgba(255, 209, 102, 0.24), rgba(217, 38, 82, 0.24));
+        }
+
+        .pixel-btn.is-gold:hover {
+            border-color: #fff6b3;
+            background: linear-gradient(180deg, rgba(255, 209, 102, 0.36), rgba(255, 71, 111, 0.34));
+        }
+
+        .share-short { display: none; }
+
         .status-badge {
             min-width: 90px;
             border-color: var(--pine);
@@ -1255,6 +1268,129 @@
             font-size: 0.74rem;
         }
 
+        /* 圣诞贺卡海报分享弹窗 */
+        .share-modal-card {
+            width: min(94vw, 410px);
+            max-height: 92dvh;
+            overflow-y: auto;
+            padding: 14px 16px 16px;
+            border: 3px solid var(--gold);
+            background: var(--panel-strong);
+            text-align: center;
+            box-shadow:
+                8px 8px 0 rgba(0, 0, 0, 0.84),
+                0 0 32px rgba(255, 209, 102, 0.32);
+            transform: scale(0.94);
+            transition: transform 0.16s steps(4, end);
+        }
+
+        .modal-overlay.active .share-modal-card { transform: scale(1); }
+
+        .share-modal-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 10px;
+        }
+
+        .share-modal-title {
+            color: #fff6b3;
+            font-size: 0.94rem;
+            font-weight: 900;
+            letter-spacing: 0.03em;
+        }
+
+        .share-close-x {
+            width: 30px;
+            height: 30px;
+            border: 2px solid rgba(255, 209, 102, 0.55);
+            background: rgba(255, 209, 102, 0.12);
+            color: var(--gold);
+            font-size: 1rem;
+            font-weight: 900;
+            line-height: 1;
+            cursor: pointer;
+        }
+
+        .share-poster-frame {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 6px;
+            border: 2px dashed rgba(92, 225, 230, 0.36);
+            background: rgba(4, 7, 18, 0.75);
+        }
+
+        .share-poster-img {
+            display: block;
+            width: auto;
+            max-width: 100%;
+            max-height: min(52dvh, 430px);
+            height: auto;
+            border-radius: 10px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.75);
+            -webkit-touch-callout: default;
+            -webkit-user-select: auto;
+            user-select: auto;
+            pointer-events: auto;
+        }
+
+        .share-save-tip {
+            margin-top: 9px;
+            color: var(--cyan);
+            font-size: 0.78rem;
+            font-weight: 700;
+            line-height: 1.45;
+        }
+
+        .share-custom-row {
+            display: flex;
+            gap: 6px;
+            margin-top: 10px;
+        }
+
+        .share-custom-row input[type="text"] {
+            flex: 1;
+            padding: 7px 10px;
+            font-size: 16px;
+            text-align: left;
+        }
+
+        .share-refresh-btn {
+            padding: 0 11px;
+            border: 2px solid var(--cyan);
+            background: rgba(92, 225, 230, 0.16);
+            color: #e2fdff;
+            font-size: 0.76rem;
+            font-weight: 800;
+            white-space: nowrap;
+            cursor: pointer;
+        }
+
+        .share-modal-actions {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 11px;
+        }
+
+        .share-action-btn {
+            flex: 1;
+            padding: 9px 10px;
+            border: 2px solid var(--gold);
+            background: rgba(255, 209, 102, 0.16);
+            color: var(--cream);
+            font-size: 0.82rem;
+            font-weight: 800;
+            cursor: pointer;
+            box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.7);
+        }
+
+        .share-action-btn.primary {
+            background: linear-gradient(180deg, #ffd166 0%, #f4a236 100%);
+            color: #160c05;
+        }
+
         .webgl-fallback {
             position: fixed;
             inset: 0;
@@ -1305,6 +1441,9 @@
             .pixel-btn, .status-badge { padding: 5px 8px; font-size: 0.68rem; min-height: 32px; }
             .status-badge { min-width: 64px; }
             .music-text { display: none; }
+            .fps-prefix { display: none; }
+            .share-full { display: none; }
+            .share-short { display: inline; }
 
             #wish-toast {
                 top: calc(78px + env(safe-area-inset-top, 0px));
@@ -1467,7 +1606,12 @@
                 <span class="music-text">圣诞音乐: 开</span>
             </button>
             <button id="pixel-toggle" class="pixel-btn is-active" type="button" aria-label="切换像素颗粒度" title="点击切换像素颗粒度（快捷键 P），实时显示帧率">
-                <span id="pixel-text">60 FPS · 3PX</span>
+                <span id="pixel-text"><span class="fps-prefix" id="fps-prefix">60 FPS · </span><span id="pixel-label">3PX</span></span>
+            </button>
+            <button id="share-card-btn" class="pixel-btn is-gold" type="button" aria-label="生成圣诞贺卡海报" title="一键生成带二维码的精美圣诞贺卡，长按即可发给微信好友或朋友圈">
+                <span aria-hidden="true">🎁</span>
+                <span class="share-full">分享贺卡</span>
+                <span class="share-short">贺卡</span>
             </button>
         </div>
 
@@ -1559,6 +1703,27 @@
                 <button type="button" class="wish-modal-btn danger" id="wish-delete-btn">撕下这张</button>
             </div>
             <div class="hold-hint">点击空白处或按 ESC 关闭</div>
+        </div>
+    </div>
+
+    <div id="share-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="圣诞贺卡分享海报">
+        <div class="share-modal-card">
+            <div class="share-modal-head">
+                <div class="share-modal-title">🎁 专属圣诞贺卡（带微信扫码）</div>
+                <button type="button" class="share-close-x" id="share-close-btn" aria-label="关闭分享弹窗">×</button>
+            </div>
+            <div class="share-poster-frame">
+                <img id="share-poster-img" class="share-poster-img" src="icon-512.png?v=3" alt="圣诞贺卡海报">
+            </div>
+            <div class="share-save-tip">📱 微信 / 手机直接长按上方贺卡，即可保存或转发给好友，对方长按扫码秒开！</div>
+            <div class="share-custom-row">
+                <input type="text" id="share-greeting-input" maxlength="28" placeholder="自定义贺卡祝福（可选，回车更新）" aria-label="自定义贺卡祝福语">
+                <button type="button" class="share-refresh-btn" id="share-refresh-btn">更新</button>
+            </div>
+            <div class="share-modal-actions">
+                <button type="button" class="share-action-btn primary" id="share-save-btn">保存贺卡图片</button>
+                <button type="button" class="share-action-btn" id="share-copy-btn">复制网址</button>
+            </div>
         </div>
     </div>
 
@@ -3864,6 +4029,16 @@
                     musicText: document.querySelector('#music-control .music-text'),
                     pixelToggle: document.getElementById('pixel-toggle'),
                     pixelText: document.getElementById('pixel-text'),
+                    fpsPrefix: document.getElementById('fps-prefix'),
+                    pixelLabel: document.getElementById('pixel-label'),
+                    shareCardBtn: document.getElementById('share-card-btn'),
+                    shareModal: document.getElementById('share-modal'),
+                    shareCloseBtn: document.getElementById('share-close-btn'),
+                    sharePosterImg: document.getElementById('share-poster-img'),
+                    shareGreetingInput: document.getElementById('share-greeting-input'),
+                    shareRefreshBtn: document.getElementById('share-refresh-btn'),
+                    shareSaveBtn: document.getElementById('share-save-btn'),
+                    shareCopyBtn: document.getElementById('share-copy-btn'),
                     cameraToggle: document.getElementById('camera-toggle'),
                     cameraText: document.getElementById('camera-text'),
                     statusText: document.getElementById('status-text'),
@@ -4229,7 +4404,8 @@
                     this.pixelPass.depthEdgeStrength = preset.size === 1 ? 0.20 : 0.42;
                 }
                 this.handleResize();
-                this.dom.pixelText.textContent = `${this.currentFps} FPS · ${preset.label}`;
+                this.dom.fpsPrefix.textContent = `${this.currentFps} FPS · `;
+                this.dom.pixelLabel.textContent = preset.label;
                 this.dom.pixelToggle.classList.toggle('is-active', preset.size > 1);
                 this.sfx.play('meme');
             }
@@ -4372,7 +4548,7 @@
             // 精确检测鼠标/触屏在星海模式下指向/点击的像素块（先 3D 射线检测，再屏幕近邻吸附，触屏容差更友好）
             pickStarfieldBlock(clientX, clientY, isTouch = false) {
                 if (this.voxelTarget !== 'scatter') return -1;
-                if (!this.dom.uiLayer.classList.contains('visible') || this.dom.wishModal.classList.contains('active')) return -1;
+                if (!this.dom.uiLayer.classList.contains('visible') || this.dom.wishModal.classList.contains('active') || this.dom.shareModal.classList.contains('active')) return -1;
 
                 const rect = this.renderer.domElement.getBoundingClientRect();
                 if (rect.width <= 0 || rect.height <= 0) return -1;
@@ -4683,7 +4859,8 @@
 
                 const {
                     container, startScreen, startBtn, loader, loadingText, uiLayer,
-                    musicBtn, musicText, pixelToggle, cameraToggle,
+                    musicBtn, musicText, pixelToggle, shareCardBtn, shareModal, shareCloseBtn,
+                    shareGreetingInput, shareRefreshBtn, shareSaveBtn, shareCopyBtn, cameraToggle,
                     speechPrevBtn, speechNextBtn,
                     guideTitle, guideToggleBtn, guideButtons, randomMemeBtn,
                     wishForm, wishModal, wishCloseBtn, wishDeleteBtn
@@ -4895,6 +5072,27 @@
 
                 pixelToggle.addEventListener('click', () => this.cyclePixelPreset());
 
+                shareCardBtn.addEventListener('click', () => this.openShareModal());
+                shareCloseBtn.addEventListener('click', () => this.hideShareModal());
+                shareModal.addEventListener('click', (e) => {
+                    if (e.target === shareModal) this.hideShareModal();
+                });
+                shareRefreshBtn.addEventListener('click', () => {
+                    shareGreetingInput.blur();
+                    this.renderSharePoster(shareGreetingInput.value.trim());
+                    this.sfx.play('meme');
+                });
+                shareGreetingInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        shareGreetingInput.blur();
+                        this.renderSharePoster(shareGreetingInput.value.trim());
+                        this.sfx.play('meme');
+                    }
+                });
+                shareSaveBtn.addEventListener('click', () => this.saveSharePoster());
+                shareCopyBtn.addEventListener('click', () => this.copyShareUrl());
+
                 cameraToggle.addEventListener('click', () => {
                     if (this.cameraActive || this.cameraStarting) {
                         this.disableCamera('手势: 关');
@@ -4979,9 +5177,10 @@
 
                 if (e.key === 'Escape') {
                     this.hideWishModal();
+                    this.hideShareModal();
                     return;
                 }
-                if (isTyping || !this.dom.uiLayer.classList.contains('visible')) return;
+                if (isTyping || !this.dom.uiLayer.classList.contains('visible') || this.dom.shareModal.classList.contains('active')) return;
 
                 if (e.key === '1') this.setMode('tree');
                 else if (e.key === '2') this.setMode('meme', true, true);
@@ -5172,6 +5371,322 @@
                 clearTimeout(this.wishModalTimer);
                 this.activeModalNoteId = null;
                 this.dom.wishModal.classList.remove('active');
+            }
+
+            hideShareModal() {
+                this.dom.shareModal.classList.remove('active');
+            }
+
+            loadImageAsset(src) {
+                return new Promise((resolve, reject) => {
+                    const img = new Image();
+                    img.onload = () => resolve(img);
+                    img.onerror = () => reject(new Error('Image load failed: ' + src));
+                    img.src = src;
+                });
+            }
+
+            async openShareModal() {
+                this.sfx.play('meme');
+                const latestWish = this.wishNotes.length > 0 ? this.wishNotes[this.wishNotes.length - 1].text : '';
+                if (!this.dom.shareGreetingInput.value.trim() && latestWish) {
+                    this.dom.shareGreetingInput.value = `愿：${latestWish}`.slice(0, 28);
+                }
+                this.dom.shareModal.classList.add('active');
+                await this.renderSharePoster(this.dom.shareGreetingInput.value.trim());
+            }
+
+            async renderSharePoster(customGreeting = '') {
+                try {
+                    if (!this._posterAssets) {
+                        const [heroImg, qrImg] = await Promise.all([
+                            this.loadImageAsset('icon-512.png?v=3'),
+                            this.loadImageAsset('qr-share.png')
+                        ]);
+                        this._posterAssets = { heroImg, qrImg };
+                    }
+                    const { heroImg, qrImg } = this._posterAssets;
+
+                    const W = 900, H = 1350;
+                    const cvs = document.createElement('canvas');
+                    cvs.width = W;
+                    cvs.height = H;
+                    const ctx = cvs.getContext('2d');
+
+                    const roundRectPath = (x, y, w, h, r) => {
+                        ctx.beginPath();
+                        ctx.moveTo(x + r, y);
+                        ctx.arcTo(x + w, y, x + w, y + h, r);
+                        ctx.arcTo(x + w, y + h, x, y + h, r);
+                        ctx.arcTo(x, y + h, x, y, r);
+                        ctx.arcTo(x, y, x + w, y, r);
+                        ctx.closePath();
+                    };
+
+                    // 1. 深蓝冬夜星空渐变底色 + 节日暖金/翠绿光晕
+                    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.28, 40, W * 0.5, H * 0.36, H * 0.78);
+                    bgGrad.addColorStop(0, '#1a2d5e');
+                    bgGrad.addColorStop(0.52, '#0a122a');
+                    bgGrad.addColorStop(1, '#050814');
+                    ctx.fillStyle = bgGrad;
+                    ctx.fillRect(0, 0, W, H);
+
+                    const goldAura = ctx.createRadialGradient(W * 0.5, 360, 20, W * 0.5, 360, 380);
+                    goldAura.addColorStop(0, 'rgba(255, 209, 102, 0.28)');
+                    goldAura.addColorStop(0.55, 'rgba(46, 168, 95, 0.14)');
+                    goldAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = goldAura;
+                    ctx.fillRect(0, 0, W, H);
+
+                    // 精致点缀星光与像素雪花
+                    const sparkles = [
+                        [118, 178, 12, '#ffd166'], [784, 194, 14, '#5ce1e6'],
+                        [96, 510, 9, '#fff8e7'], [808, 488, 11, '#ffd166'],
+                        [134, 770, 10, '#ff85b3'], [774, 756, 10, '#5ce1e6'],
+                        [220, 118, 8, '#fff8e7'], [692, 126, 9, '#ffd166']
+                    ];
+                    for (const [sx, sy, sr, col] of sparkles) {
+                        ctx.fillStyle = col;
+                        ctx.globalAlpha = 0.85;
+                        ctx.beginPath();
+                        ctx.moveTo(sx, sy - sr);
+                        ctx.lineTo(sx + sr * 0.26, sy - sr * 0.26);
+                        ctx.lineTo(sx + sr, sy);
+                        ctx.lineTo(sx + sr * 0.26, sy + sr * 0.26);
+                        ctx.lineTo(sx, sy + sr);
+                        ctx.lineTo(sx - sr * 0.26, sy + sr * 0.26);
+                        ctx.lineTo(sx - sr, sy);
+                        ctx.lineTo(sx - sr * 0.26, sy - sr * 0.26);
+                        ctx.closePath();
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 0.42;
+                    ctx.fillStyle = '#e8f7ff';
+                    for (let i = 0; i < 34; i++) {
+                        const fx = ((i * 197 + 43) % 820) + 40;
+                        const fy = ((i * 313 + 81) % 940) + 60;
+                        const fr = 2.5 + (i % 4) * 1.3;
+                        ctx.beginPath();
+                        ctx.arc(fx, fy, fr, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+
+                    // 2. 外圈暖金节日边框 + 四角 8-Bit 青色装饰角
+                    roundRectPath(28, 28, W - 56, H - 56, 30);
+                    ctx.strokeStyle = 'rgba(255, 209, 102, 0.52)';
+                    ctx.lineWidth = 3;
+                    ctx.stroke();
+
+                    ctx.strokeStyle = 'rgba(92, 225, 230, 0.72)';
+                    ctx.lineWidth = 4;
+                    const cLen = 28;
+                    [[46, 46, 1, 1], [W - 46, 46, -1, 1], [46, H - 46, 1, -1], [W - 46, H - 46, -1, -1]].forEach(([cx, cy, dx, dy]) => {
+                        ctx.beginPath();
+                        ctx.moveTo(cx + dx * cLen, cy);
+                        ctx.lineTo(cx, cy);
+                        ctx.lineTo(cx, cy + dy * cLen);
+                        ctx.stroke();
+                    });
+
+                    // 3. 顶部圣诞徽章标签
+                    const badgeW = 468, badgeH = 52;
+                    roundRectPath((W - badgeW) / 2, 74, badgeW, badgeH, 26);
+                    const badgeGrad = ctx.createLinearGradient((W - badgeW) / 2, 74, (W + badgeW) / 2, 74);
+                    badgeGrad.addColorStop(0, 'rgba(255, 71, 111, 0.32)');
+                    badgeGrad.addColorStop(0.5, 'rgba(255, 209, 102, 0.30)');
+                    badgeGrad.addColorStop(1, 'rgba(92, 225, 230, 0.28)');
+                    ctx.fillStyle = badgeGrad;
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255, 209, 102, 0.78)';
+                    ctx.lineWidth = 2;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fff6b3';
+                    ctx.font = '800 24px "SF Mono", "Courier New", sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText('★  MERRY CHRISTMAS · 2026  ★', W / 2, 101);
+
+                    // 4. 居中发光圣诞树主视觉卡片 (480x480)
+                    const artS = 480, artX = (W - artS) / 2, artY = 160;
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(255, 209, 102, 0.42)';
+                    ctx.shadowBlur = 44;
+                    roundRectPath(artX, artY, artS, artS, 44);
+                    ctx.fillStyle = '#091026';
+                    ctx.fill();
+                    ctx.restore();
+
+                    ctx.save();
+                    roundRectPath(artX, artY, artS, artS, 44);
+                    ctx.clip();
+                    ctx.drawImage(heroImg, artX, artY, artS, artS);
+                    ctx.restore();
+
+                    roundRectPath(artX, artY, artS, artS, 44);
+                    ctx.strokeStyle = 'rgba(255, 209, 102, 0.82)';
+                    ctx.lineWidth = 4;
+                    ctx.stroke();
+
+                    // 5. 主标题 & 亮点行
+                    ctx.fillStyle = '#ffd166';
+                    ctx.shadowColor = 'rgba(143, 29, 58, 0.9)';
+                    ctx.shadowOffsetX = 3;
+                    ctx.shadowOffsetY = 4;
+                    ctx.shadowBlur = 0;
+                    ctx.font = '900 56px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+                    ctx.fillText('圣诞快乐 · 拆星海盲盒', W / 2, 704);
+                    ctx.shadowColor = 'transparent';
+                    ctx.shadowOffsetX = 0;
+                    ctx.shadowOffsetY = 0;
+
+                    ctx.fillStyle = '#a8f0ff';
+                    ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+                    ctx.fillText('3D 像素圣诞树  ·  每人每日 20 抽  ·  1% 爆欧皇 SSR', W / 2, 768);
+
+                    // 6. 祝福寄语卡片区（支持自定义祝福或当前许愿内容）
+                    const quote = customGreeting || '愿你岁岁常欢愉，万事皆胜意，圣诞快乐！';
+                    const qBoxX = 76, qBoxY = 816, qBoxW = W - 152, qBoxH = 166;
+                    roundRectPath(qBoxX, qBoxY, qBoxW, qBoxH, 22);
+                    ctx.fillStyle = 'rgba(255, 209, 102, 0.11)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(255, 209, 102, 0.56)';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    ctx.fillStyle = '#fff8e7';
+                    ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+                    const quoted = `「${quote}」`;
+                    // 按宽度自动折行（最多 2 行，美观居中）
+                    const lines = [];
+                    let cur = '';
+                    for (const ch of quoted) {
+                        if (ctx.measureText(cur + ch).width > qBoxW - 64 && cur.length > 0) {
+                            lines.push(cur);
+                            cur = ch;
+                        } else {
+                            cur += ch;
+                        }
+                    }
+                    if (cur) lines.push(cur);
+                    const shownLines = lines.slice(0, 2);
+                    const lineGap = 44;
+                    const startY = qBoxY + 56 + (shownLines.length === 1 ? 14 : 0);
+                    shownLines.forEach((ln, idx) => {
+                        ctx.fillText(ln, W / 2, startY + idx * lineGap);
+                    });
+
+                    ctx.fillStyle = 'rgba(255, 209, 102, 0.88)';
+                    ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+                    ctx.fillText('★ 写圣诞愿望挂树枝 +1 抽，中 1% SSR 代表愿望必实现 ★', W / 2, qBoxY + qBoxH - 28);
+
+                    // 7. 底部微信长按扫码信息栏
+                    const footX = 68, footY = 1022, footW = W - 136, footH = 264;
+                    roundRectPath(footX, footY, footW, footH, 24);
+                    ctx.fillStyle = 'rgba(9, 15, 36, 0.92)';
+                    ctx.fill();
+                    ctx.strokeStyle = 'rgba(92, 225, 230, 0.45)';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+
+                    // 右侧纯白高对比度微信可秒扫二维码卡片
+                    const qrCardS = 216;
+                    const qrCardX = footX + footW - qrCardS - 24;
+                    const qrCardY = footY + (footH - qrCardS) / 2;
+                    roundRectPath(qrCardX, qrCardY, qrCardS, qrCardS, 18);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.imageSmoothingEnabled = false;
+                    ctx.drawImage(qrImg, qrCardX + 8, qrCardY + 8, qrCardS - 16, qrCardS - 16);
+                    ctx.imageSmoothingEnabled = true;
+
+                    // 左侧指引文案
+                    ctx.textAlign = 'left';
+                    const lx = footX + 34;
+                    ctx.fillStyle = '#ffd166';
+                    ctx.font = '900 35px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+                    ctx.fillText('微信长按识别二维码', lx, footY + 72);
+
+                    ctx.fillStyle = '#fff8e7';
+                    ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+                    ctx.fillText('点亮你的专属 3D 像素圣诞树', lx, footY + 124);
+
+                    ctx.fillStyle = '#5ce1e6';
+                    ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+                    ctx.fillText('🎵 圣诞八音盒 BGM · 点星海方块抽签', lx, footY + 168);
+
+                    ctx.fillStyle = 'rgba(255, 248, 231, 0.72)';
+                    ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
+                    ctx.fillText('✨ 手机打开即玩 · 免费畅享每日 20 抽', lx, footY + 212);
+
+                    this._lastPosterDataUrl = cvs.toDataURL('image/jpeg', 0.92);
+                    this.dom.sharePosterImg.src = this._lastPosterDataUrl;
+                } catch (err) {
+                    console.warn('Poster generation fallback:', err);
+                    this.dom.sharePosterImg.src = 'share-icon.jpg?v=3';
+                }
+            }
+
+            async saveSharePoster() {
+                if (!this._lastPosterDataUrl) await this.renderSharePoster(this.dom.shareGreetingInput.value.trim());
+                const dataUrl = this._lastPosterDataUrl;
+                if (!dataUrl) return;
+
+                // 移动端若支持系统原生文件分享（iOS Safari / Android Chrome），直接唤起系统分享面板发微信
+                try {
+                    if (this.isMobileDevice() && navigator.share && navigator.canShare) {
+                        const res = await fetch(dataUrl);
+                        const blob = await res.blob();
+                        const file = new File([blob], 'merry-christmas-card.jpg', { type: 'image/jpeg' });
+                        if (navigator.canShare({ files: [file] })) {
+                            await navigator.share({
+                                files: [file],
+                                title: '🎄 圣诞快乐 · 3D 像素圣诞树',
+                                text: '送你一棵 3D 像素圣诞树，长按扫码领每日 20 次星海盲盒！'
+                            });
+                            return;
+                        }
+                    }
+                } catch (err) {
+                    if (err && err.name === 'AbortError') return;
+                }
+
+                // 桌面端 & 微信内置浏览器降级为直接下载 / 引导长按保存
+                const a = document.createElement('a');
+                a.href = dataUrl;
+                a.download = 'merry-christmas-card.jpg';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                this.showWishToast(
+                    this.isMobileDevice()
+                        ? '📱 若微信内未自动下载，请直接长按上方贺卡图片保存或转发！'
+                        : '★ 圣诞贺卡已保存！直接把图片发给微信好友或朋友圈吧 🎄',
+                    3200
+                );
+            }
+
+            async copyShareUrl() {
+                const url = 'https://qiminyun54-dev.github.io/pixel-christmas-tree/';
+                try {
+                    if (navigator.clipboard && navigator.clipboard.writeText) {
+                        await navigator.clipboard.writeText(url);
+                    } else {
+                        const ta = document.createElement('textarea');
+                        ta.value = url;
+                        ta.style.position = 'fixed';
+                        ta.style.opacity = '0';
+                        document.body.appendChild(ta);
+                        ta.select();
+                        document.execCommand('copy');
+                        ta.remove();
+                    }
+                    this.sfx.play('bonus');
+                    this.showWishToast('★ 分享网址已复制！也可以直接长按贺卡图转发到微信 🎄', 2800);
+                } catch (_) {
+                    this.showWishToast('请长按上方贺卡保存并转发给微信好友 🎄', 2800);
+                }
             }
 
             updateCameraButton(label, active = false) {
@@ -5875,7 +6390,8 @@
                     this.currentFps = Math.round((this.fpsFrames * 1000) / fpsSpan);
                     this.fpsFrames = 0;
                     this.fpsLastMs = nowMs;
-                    this.dom.pixelText.textContent = `${this.currentFps} FPS · ${PIXEL_PRESETS[this.pixelPresetIndex].label}`;
+                    this.dom.fpsPrefix.textContent = `${this.currentFps} FPS · `;
+                    this.dom.pixelLabel.textContent = PIXEL_PRESETS[this.pixelPresetIndex].label;
                 }
             }
 
