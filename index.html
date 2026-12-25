@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>🎄 8-BIT MERRY CHRISTMAS · 像素圣诞树 &amp; 33 款 3D 梗图 (含 SSR 头奖)</title>
     <meta name="description" content="3D 像素体素圣诞树 + 33 款 3D 梗图星海盲盒（每人每日独立 20 抽，写愿望 +1 次，1% 隐藏 SSR 代表愿望必实现）+ 内置 8-Bit 圣诞乐曲与 AI 手势互动">
     <meta name="theme-color" content="#080c1a">
@@ -42,6 +42,15 @@
 
         * { box-sizing: border-box; }
 
+        html, body {
+            width: 100%;
+            height: 100%;
+            height: 100dvh;
+            overflow: hidden;
+            overscroll-behavior: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
         body {
             margin: 0;
             overflow: hidden;
@@ -52,6 +61,8 @@
             color: var(--cream);
             font-family: var(--font-body);
             user-select: none;
+            -webkit-user-select: none;
+            touch-action: manipulation;
             -webkit-font-smoothing: antialiased;
         }
 
@@ -85,11 +96,12 @@
         #canvas-container {
             position: absolute;
             inset: 0;
-            width: 100vw;
-            height: 100vh;
+            width: 100%;
+            height: 100%;
             z-index: 1;
             overflow: hidden;
             cursor: grab;
+            touch-action: none;
         }
 
         #canvas-container:active { cursor: grabbing; }
@@ -500,10 +512,17 @@
             border-color: transparent rgba(52, 14, 32, 0.98) transparent transparent;
         }
 
+        .speech-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 7px;
+        }
+
         .speech-tag {
             display: inline-block;
             padding: 2px 8px;
-            margin-bottom: 7px;
             border: 1px solid rgba(92, 225, 230, 0.55);
             background: rgba(92, 225, 230, 0.14);
             color: var(--cyan);
@@ -511,6 +530,35 @@
             font-size: 0.68rem;
             font-weight: 700;
             letter-spacing: 0.04em;
+        }
+
+        .speech-nav {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .speech-nav-btn {
+            min-width: 26px;
+            height: 24px;
+            padding: 0 5px;
+            border: 1px solid rgba(255, 209, 102, 0.55);
+            background: rgba(255, 209, 102, 0.12);
+            color: var(--gold);
+            font-size: 0.66rem;
+            font-weight: 700;
+            cursor: pointer;
+            pointer-events: none;
+        }
+
+        #meme-speech-box.visible .speech-nav-btn {
+            pointer-events: auto;
+        }
+
+        .speech-nav-btn:hover {
+            border-color: var(--gold);
+            background: rgba(255, 209, 102, 0.28);
         }
 
         #meme-speech-box.is-ssr .speech-tag {
@@ -892,6 +940,11 @@
             font-size: 0.72rem;
         }
 
+        .mobile-chip,
+        .mobile-chip-ico {
+            display: none;
+        }
+
         .guide-tip {
             padding: 4px 4px 0;
             color: rgba(92, 225, 230, 0.82);
@@ -1202,7 +1255,7 @@
             #meme-speech-box {
                 left: 50%;
                 top: auto;
-                bottom: 148px;
+                bottom: calc(134px + env(safe-area-inset-bottom, 0px));
                 width: min(92vw, 440px);
                 transform: translateX(-50%) scale(0.94);
             }
@@ -1216,52 +1269,147 @@
         }
 
         @media (max-width: 780px) {
-            .header-container { margin-top: 56px; }
-            h1 { font-size: clamp(1.05rem, 5.2vw, 1.6rem); }
-            .pixel-btn, .status-badge { padding: 5px 8px; font-size: 0.68rem; min-height: 32px; }
-            .status-badge { min-width: 68px; }
-            .music-text { display: none; }
-            .guide-panel {
-                left: 12px;
-                right: 12px;
-                bottom: 76px;
-                width: auto;
-                padding: 8px;
+            .top-bar-left {
+                top: calc(10px + env(safe-area-inset-top, 0px));
+                left: 10px;
+                gap: 6px;
             }
-            .guide-panel.is-collapsed {
-                right: auto;
-                width: auto;
+            .top-bar-right {
+                top: calc(10px + env(safe-area-inset-top, 0px));
+                right: 10px;
+                gap: 6px;
+            }
+            .header-container {
+                margin-top: calc(44px + env(safe-area-inset-top, 0px));
+            }
+            h1 { font-size: clamp(0.98rem, 4.8vw, 1.45rem); }
+            .pixel-btn, .status-badge { padding: 5px 8px; font-size: 0.68rem; min-height: 32px; }
+            .status-badge { min-width: 64px; }
+            .music-text { display: none; }
+
+            #wish-toast {
+                top: calc(78px + env(safe-area-inset-top, 0px));
+                max-width: calc(100vw - 24px);
+                padding: 6px 12px;
+                font-size: 0.74rem;
+                white-space: normal;
+                text-align: center;
+                line-height: 1.4;
+            }
+
+            #ssr-banner {
+                top: calc(50px + env(safe-area-inset-top, 0px));
+                width: calc(100vw - 20px);
                 padding: 6px 10px;
+            }
+            .ssr-banner-tag { font-size: 0.56rem; margin-bottom: 3px; }
+            .ssr-banner-title { font-size: 0.88rem; }
+
+            #meme-speech-box {
+                width: calc(100% - 20px);
+                bottom: calc(146px + env(safe-area-inset-bottom, 0px));
+                padding: 9px 11px;
+            }
+            .speech-head { margin-bottom: 5px; }
+            .speech-tag { font-size: 0.64rem; padding: 2px 6px; }
+            .speech-title { font-size: 0.86rem; margin-bottom: 3px; }
+            #meme-speech-box.is-ssr .speech-title { font-size: 0.94rem; }
+            .speech-quote { font-size: 0.82rem; line-height: 1.42; }
+            .speech-wish-seal { margin-top: 6px; padding: 5px 7px; font-size: 0.74rem; }
+            .speech-meta { margin-top: 6px; padding-top: 5px; font-size: 0.68rem; }
+
+            /* 手机端极简 5 键底部像素工具坞（不遮挡 3D 圣诞树与表情包，拇指一键即达） */
+            .guide-panel,
+            .guide-panel.is-collapsed {
+                left: 10px;
+                right: 10px;
+                bottom: calc(74px + env(safe-area-inset-bottom, 0px));
+                width: auto;
+                padding: 5px;
+                gap: 0;
+            }
+            .guide-title,
+            .guide-key,
+            .desktop-label,
+            .guide-tip {
+                display: none !important;
+            }
+            .guide-panel.is-collapsed .guide-body {
+                display: grid;
             }
             .guide-body {
                 display: grid;
-                grid-template-columns: repeat(2, minmax(0, 1fr));
+                grid-template-columns: repeat(4, minmax(0, 1fr)) 1.38fr;
                 gap: 5px;
             }
-            .guide-tip { display: none; }
-            .guide-item { font-size: 0.72rem; gap: 5px; padding: 4px 6px; min-height: 30px; }
-            .guide-item.is-random { grid-column: 1 / -1; justify-content: center; }
-            .guide-key { flex: 0 0 auto; font-size: 0.65rem; }
+            .guide-item {
+                flex-direction: column;
+                justify-content: center;
+                align-items: center;
+                gap: 2px;
+                padding: 5px 2px;
+                min-height: 46px;
+                text-align: center;
+                font-size: 0.68rem;
+            }
+            .guide-item:hover {
+                transform: none;
+            }
+            .mobile-chip {
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                gap: 2px;
+                line-height: 1.15;
+            }
+            .m-ico,
+            .mobile-chip-ico {
+                display: block;
+                font-size: 1rem;
+                line-height: 1.1;
+            }
+            .m-txt {
+                font-size: 0.66rem;
+                white-space: nowrap;
+            }
+            .guide-item.is-random {
+                margin-top: 0;
+                grid-column: auto;
+            }
+            .guide-random-row {
+                flex-direction: column;
+                justify-content: center;
+                gap: 2px;
+            }
+            .quota-pill {
+                font-size: 0.62rem;
+                padding: 1px 5px;
+            }
+
             #hand-hud {
-                width: 132px;
-                right: 12px;
-                top: 56px;
+                width: 124px;
+                right: 10px;
+                top: calc(50px + env(safe-area-inset-top, 0px));
                 bottom: auto;
             }
             .wish-container {
-                width: calc(100vw - 24px);
-                bottom: 12px;
-                padding: 6px;
+                width: calc(100% - 20px);
+                bottom: calc(10px + env(safe-area-inset-bottom, 0px));
+                padding: 5px;
+                gap: 6px;
             }
             input[type="text"] {
-                padding: 9px 8px;
-                font-size: 0.85rem;
+                padding: 8px 8px;
+                font-size: 16px; /* 防止 iOS Safari 聚焦输入框时强制放大页面 */
             }
             button#wish-btn {
-                min-width: 80px;
+                min-width: 82px;
                 padding: 0 10px;
-                font-size: 0.8rem;
+                font-size: 0.78rem;
+                white-space: nowrap;
             }
+            .start-caption { font-size: 0.84rem; }
+            .feature-chip { font-size: 0.72rem; padding: 4px 8px; }
         }
     </style>
 
@@ -1286,7 +1434,7 @@
             <span class="feature-chip">8-Bit 圣诞 BGM + 豪华中奖音效</span>
             <span class="feature-chip">圣诞福利 · 每人每日 20 抽（许愿 +1）</span>
             <span class="feature-chip">1% 隐藏 SSR = 愿望必实现</span>
-            <span class="feature-chip">低延迟 AI 手势隔空操控</span>
+            <span class="feature-chip">手机触控旋转缩放 + 隔空 AI 手势</span>
         </div>
         <div class="pixel-loader" id="loader" aria-hidden="true">
             <span></span><span></span><span></span><span></span>
@@ -1327,7 +1475,13 @@
         </div>
 
         <aside id="meme-speech-box" role="status" aria-live="polite">
-            <div class="speech-tag" id="speech-tag">✨ 星海捞图 · 旁白</div>
+            <div class="speech-head">
+                <div class="speech-tag" id="speech-tag">✨ 星海捞图 · 旁白</div>
+                <div class="speech-nav">
+                    <button type="button" class="speech-nav-btn" id="speech-prev-btn" aria-label="上一张梗图" title="上一张梗图（←）">◀</button>
+                    <button type="button" class="speech-nav-btn" id="speech-next-btn" aria-label="下一张梗图" title="下一张梗图（→）">▶</button>
+                </div>
+            </div>
             <div class="speech-title" id="speech-title"></div>
             <div class="speech-quote" id="speech-quote"></div>
             <div class="speech-wish-seal" id="speech-wish-seal"></div>
@@ -1343,18 +1497,18 @@
                 <button type="button" class="guide-toggle-btn" id="guide-toggle-btn" aria-expanded="true" title="收起或展开手势说明（快捷键 H）">─ 收起</button>
             </div>
             <div class="guide-body">
-                <button type="button" class="guide-item is-active" data-mode="tree"><span class="guide-key">✊ 握拳 / 1</span> 搓棵像素圣诞树</button>
-                <button type="button" class="guide-item" data-mode="meme" id="meme-mode-btn" title="从星海里抓出一张表情包，再按 2 换下一张"><span class="guide-key">☝️ 食指 / 2</span> <span id="meme-mode-label">星海捞张表情包</span></button>
-                <button type="button" class="guide-item" data-mode="heart"><span class="guide-key">✌️ 比耶 / 3</span> 敷衍比个塑料心</button>
-                <button type="button" class="guide-item" data-mode="scatter"><span class="guide-key">🖐️ 张手 / 4</span> 原地炸成像素海</button>
-                <button type="button" class="guide-item is-random" id="random-meme-btn" title="每位访客每日独立 20 次盲盒抽签，写一个愿望 +1 次，1% 抽中 SSR 代表愿望必实现"><span class="guide-key">👌 OK / 空格</span><span class="guide-random-row"><span>抽盲盒</span><span class="quota-pill" id="draw-quota-badge">剩 20 次</span></span></button>
+                <button type="button" class="guide-item is-active" data-mode="tree"><span class="guide-key">✊ 握拳 / 1</span><span class="desktop-label">搓棵像素圣诞树</span><span class="mobile-chip"><span class="m-ico">🎄</span><span class="m-txt">圣诞树</span></span></button>
+                <button type="button" class="guide-item" data-mode="meme" id="meme-mode-btn" title="从星海里抓出一张表情包，再按 2 换下一张"><span class="guide-key">☝️ 食指 / 2</span><span class="desktop-label" id="meme-mode-label">星海捞张表情包</span><span class="mobile-chip"><span class="m-ico">🖼️</span><span class="m-txt" id="mobile-meme-label">捞梗图</span></span></button>
+                <button type="button" class="guide-item" data-mode="heart"><span class="guide-key">✌️ 比耶 / 3</span><span class="desktop-label">敷衍比个塑料心</span><span class="mobile-chip"><span class="m-ico">❤️</span><span class="m-txt">塑料心</span></span></button>
+                <button type="button" class="guide-item" data-mode="scatter"><span class="guide-key">🖐️ 张手 / 4</span><span class="desktop-label">原地炸成像素海</span><span class="mobile-chip"><span class="m-ico">✨</span><span class="m-txt">像素海</span></span></button>
+                <button type="button" class="guide-item is-random" id="random-meme-btn" title="每位访客每日独立 20 次盲盒抽签，写一个愿望 +1 次，1% 抽中 SSR 代表愿望必实现"><span class="guide-key">👌 OK / 空格</span><span class="guide-random-row"><span class="desktop-label">抽盲盒</span><span class="mobile-chip-ico">🎲</span><span class="quota-pill" id="draw-quota-badge">剩 20 次</span></span></button>
                 <div class="guide-tip">点星海块抽签 · ←→ 翻图 · H 显隐</div>
             </div>
         </div>
 
         <div id="hand-hud" class="pixel-box" aria-hidden="true">
             <div class="hud-viewport">
-                <video id="input_video" playsinline muted></video>
+                <video id="input_video" autoplay playsinline muted></video>
                 <canvas id="hand-overlay"></canvas>
             </div>
             <div class="hud-footer">
@@ -3484,10 +3638,14 @@
                 this.targetYaw = 0.25;
                 this.targetPitch = 0.16;
                 this.targetDist = this.orbitDist;
+                this.lookY = this.getDesiredLookY();
                 this.isDragging = false;
                 this.lastPointer = { x: 0, y: 0 };
                 this.pointerDownPos = { x: 0, y: 0 };
                 this.pointerDownTime = 0;
+                this.activePointers = new Map();
+                this.lastPinchDist = 0;
+                this.hadMultiTouch = false;
                 this.raycaster = new THREE.Raycaster();
                 this.pointerNDC = new THREE.Vector2();
                 this._pickVec = new THREE.Vector3();
@@ -3558,6 +3716,8 @@
                     ssrBannerTitle: document.getElementById('ssr-banner-title'),
                     memeSpeechBox: document.getElementById('meme-speech-box'),
                     speechTag: document.getElementById('speech-tag'),
+                    speechPrevBtn: document.getElementById('speech-prev-btn'),
+                    speechNextBtn: document.getElementById('speech-next-btn'),
                     speechTitle: document.getElementById('speech-title'),
                     speechQuote: document.getElementById('speech-quote'),
                     speechWishSeal: document.getElementById('speech-wish-seal'),
@@ -3569,6 +3729,7 @@
                     guideButtons: Array.from(document.querySelectorAll('.guide-item[data-mode]')),
                     memeModeBtn: document.getElementById('meme-mode-btn'),
                     memeModeLabel: document.getElementById('meme-mode-label'),
+                    mobileMemeLabel: document.getElementById('mobile-meme-label'),
                     randomMemeBtn: document.getElementById('random-meme-btn'),
                     drawQuotaBadge: document.getElementById('draw-quota-badge'),
                     wishForm: document.getElementById('wish-form'),
@@ -3596,9 +3757,24 @@
                 document.body.appendChild(fallback);
             }
 
+            isMobileDevice() {
+                return window.innerWidth <= 820 || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+            }
+
+            isPortraitMobile() {
+                return window.innerWidth <= 780 && window.innerHeight > window.innerWidth;
+            }
+
+            getDesiredLookY() {
+                if (!this.isPortraitMobile()) return 1.8;
+                return this.state === 'meme' ? -3.3 : -1.2;
+            }
+
             getBaseCameraDistance() {
                 const aspect = window.innerWidth / Math.max(window.innerHeight, 1);
-                return aspect < 0.95 ? 43 / Math.max(aspect, 0.56) * 0.86 : 41;
+                if (aspect < 0.72) return clamp(26.5 / Math.max(aspect, 0.44), 48, 57);
+                if (aspect < 0.95) return 44 / Math.max(aspect, 0.65) * 0.86;
+                return 41;
             }
 
             getEffectivePixelRatio() {
@@ -4018,10 +4194,11 @@
                 this.dom.statusText.classList.remove('is-ssr');
                 this.dom.memeModeBtn.classList.remove('is-ssr-hit');
                 this.dom.memeModeLabel.textContent = '星海捞张表情包';
+                if (this.dom.mobileMemeLabel) this.dom.mobileMemeLabel.textContent = '捞梗图';
             }
 
-            // 精确检测鼠标在星海模式下指向/点击的像素块（先 3D 射线检测，再屏幕近邻吸附，手感丝滑）
-            pickStarfieldBlock(clientX, clientY) {
+            // 精确检测鼠标/触屏在星海模式下指向/点击的像素块（先 3D 射线检测，再屏幕近邻吸附，触屏容差更友好）
+            pickStarfieldBlock(clientX, clientY, isTouch = false) {
                 if (this.voxelTarget !== 'scatter') return -1;
                 if (!this.dom.uiLayer.classList.contains('visible') || this.dom.wishModal.classList.contains('active')) return -1;
 
@@ -4045,10 +4222,10 @@
                     if (typeof id === 'number' && id !== this.grabbedStarIdx) return id;
                 }
 
-                // 2) 像素化渲染容差：34px 屏幕半径内吸附最近的可见星海像素块
+                // 2) 像素化渲染容差：触屏 48px / 鼠标 34px 屏幕半径内吸附最近的可见星海像素块
                 const matArr = this.voxelMesh.instanceMatrix.array;
                 let bestIdx = -1;
-                let bestScore = 34;
+                let bestScore = isTouch ? 48 : 34;
                 for (let i = 0; i < this.voxelCount; i++) {
                     if (i === this.grabbedStarIdx) continue;
                     const o16 = i * 16;
@@ -4177,6 +4354,7 @@
 
                 // 仅在抽中 1% SSR 时触发炫金手势特效、顶部祝贺条与表情包旁白金印框
                 this.dom.memeModeLabel.textContent = '★ 欧皇降临 SSR ★';
+                if (this.dom.mobileMemeLabel) this.dom.mobileMemeLabel.textContent = '★SSR★';
                 this.dom.memeModeBtn.classList.add('is-ssr-hit');
                 this.dom.statusText.textContent = '★ SSR 头奖';
                 this.dom.statusText.classList.add('is-ssr');
@@ -4308,9 +4486,10 @@
                 } else if (mode === 'scatter') {
                     this.syncQuotaUI();
                     const rem = this.gacha.remaining;
+                    const actWord = this.isMobileDevice() ? '手指轻点' : '鼠标点击';
                     this.showWishToast(
                         rem > 0
-                            ? `✨ 鼠标直接点击星海中的任意像素块即可抽签！（今日剩余 ${rem} 次）`
+                            ? `✨ ${actWord}星海中的任意像素块即可抽签！（今日剩余 ${rem} 次）`
                             : '✨ 点击星海像素块可抽签，今日额度已用完，下方许愿立刻 +1 次！',
                         3200
                     );
@@ -4333,26 +4512,65 @@
                 const {
                     container, startScreen, startBtn, loader, loadingText, uiLayer,
                     musicBtn, musicText, pixelToggle, cameraToggle,
+                    speechPrevBtn, speechNextBtn,
                     guideTitle, guideToggleBtn, guideButtons, randomMemeBtn,
                     wishForm, wishModal, wishCloseBtn, wishDeleteBtn
                 } = this.dom;
 
                 this.syncQuotaUI();
+                if (this.isMobileDevice()) {
+                    this.dom.wishInput.placeholder = '写圣诞愿望挂树枝，抽盲盒 +1 次！';
+                }
+
+                // 统一多点触控与键鼠交互：单指拖拽旋转、双指捏合缩放、轻点星海方块直接抽签
+                const getPinchDistance = () => {
+                    const pts = Array.from(this.activePointers.values());
+                    if (pts.length < 2) return 0;
+                    return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+                };
 
                 container.addEventListener('pointerdown', (e) => {
+                    this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    container.setPointerCapture?.(e.pointerId);
+
+                    if (this.activePointers.size >= 2) {
+                        this.hadMultiTouch = true;
+                        this.isDragging = true;
+                        this.hoveredStarIdx = -1;
+                        this.lastPinchDist = getPinchDistance();
+                        return;
+                    }
+
+                    this.hadMultiTouch = false;
                     this.isDragging = true;
                     this.lastPointer.x = e.clientX;
                     this.lastPointer.y = e.clientY;
                     this.pointerDownPos.x = e.clientX;
                     this.pointerDownPos.y = e.clientY;
                     this.pointerDownTime = performance.now();
-                    container.style.cursor = 'grabbing';
-                    container.setPointerCapture?.(e.pointerId);
+                    if (e.pointerType !== 'touch') container.style.cursor = 'grabbing';
                 });
+
                 container.addEventListener('pointermove', (e) => {
+                    if (this.activePointers.has(e.pointerId)) {
+                        this.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+                    }
+
+                    // 双指捏合缩放镜头（手机/平板原生手感）
+                    if (this.activePointers.size >= 2) {
+                        const dist = getPinchDistance();
+                        if (this.lastPinchDist > 0 && dist > 0) {
+                            const delta = dist - this.lastPinchDist;
+                            this.targetDist = clamp(this.targetDist - delta * 0.085, 18, 66);
+                        }
+                        this.lastPinchDist = dist;
+                        this.hoveredStarIdx = -1;
+                        return;
+                    }
+
                     if (!this.isDragging) {
-                        if (this.voxelTarget === 'scatter') {
-                            this.hoveredStarIdx = this.pickStarfieldBlock(e.clientX, e.clientY);
+                        if (e.pointerType !== 'touch' && this.voxelTarget === 'scatter') {
+                            this.hoveredStarIdx = this.pickStarfieldBlock(e.clientX, e.clientY, false);
                             container.style.cursor = this.hoveredStarIdx >= 0 ? 'pointer' : 'grab';
                         } else if (this.hoveredStarIdx !== -1) {
                             this.hoveredStarIdx = -1;
@@ -4360,35 +4578,62 @@
                         }
                         return;
                     }
+
                     const dx = e.clientX - this.lastPointer.x;
                     const dy = e.clientY - this.lastPointer.y;
                     this.lastPointer.x = e.clientX;
                     this.lastPointer.y = e.clientY;
                     this.hoveredStarIdx = -1;
-                    this.targetYaw -= dx * 0.008;
-                    this.targetPitch = clamp(this.targetPitch + dy * 0.006, -0.45, 0.72);
+                    const sens = e.pointerType === 'touch' ? 0.010 : 0.008;
+                    this.targetYaw -= dx * sens;
+                    this.targetPitch = clamp(this.targetPitch + dy * (sens * 0.78), -0.45, 0.72);
                 });
-                container.addEventListener('pointerup', (e) => {
-                    const wasDragging = this.isDragging;
-                    this.isDragging = false;
-                    container.style.cursor = this.voxelTarget === 'scatter' ? 'grab' : '';
-                    if (!wasDragging || e.button !== 0) return;
 
+                container.addEventListener('pointerup', (e) => {
+                    const wasMulti = this.hadMultiTouch;
+                    const wasDragging = this.isDragging;
+                    this.activePointers.delete(e.pointerId);
+
+                    if (this.activePointers.size === 1) {
+                        const rem = Array.from(this.activePointers.values())[0];
+                        this.lastPointer.x = rem.x;
+                        this.lastPointer.y = rem.y;
+                        this.lastPinchDist = 0;
+                        return;
+                    }
+
+                    this.isDragging = false;
+                    this.lastPinchDist = 0;
+                    this.hadMultiTouch = false;
+                    if (e.pointerType !== 'touch') {
+                        container.style.cursor = this.voxelTarget === 'scatter' ? 'grab' : '';
+                    }
+                    if (!wasDragging || wasMulti) return;
+                    if (e.pointerType === 'mouse' && e.button !== 0) return;
+
+                    const isTouch = e.pointerType === 'touch';
                     const moved = Math.hypot(e.clientX - this.pointerDownPos.x, e.clientY - this.pointerDownPos.y);
                     const heldMs = performance.now() - this.pointerDownTime;
-                    if (moved < 7 && heldMs < 420 && this.voxelTarget === 'scatter') {
-                        const hitIdx = this.pickStarfieldBlock(e.clientX, e.clientY);
+                    if (moved < (isTouch ? 14 : 7) && heldMs < 450 && this.voxelTarget === 'scatter') {
+                        const hitIdx = this.pickStarfieldBlock(e.clientX, e.clientY, isTouch);
                         if (hitIdx >= 0) {
                             this.hoveredStarIdx = -1;
                             this.showRandomMeme(true, hitIdx);
                         }
                     }
                 });
-                container.addEventListener('pointercancel', () => {
-                    this.isDragging = false;
+
+                container.addEventListener('pointercancel', (e) => {
+                    this.activePointers.delete(e.pointerId);
+                    if (this.activePointers.size === 0) {
+                        this.isDragging = false;
+                        this.hadMultiTouch = false;
+                        this.lastPinchDist = 0;
+                    }
                     this.hoveredStarIdx = -1;
                     container.style.cursor = '';
                 });
+
                 container.addEventListener('pointerleave', () => {
                     if (!this.isDragging) {
                         this.hoveredStarIdx = -1;
@@ -4398,8 +4643,16 @@
 
                 container.addEventListener('wheel', (e) => {
                     e.preventDefault();
-                    this.targetDist = clamp(this.targetDist + e.deltaY * 0.02, 16, 56);
+                    this.targetDist = clamp(this.targetDist + e.deltaY * 0.02, 16, 60);
                 }, { passive: false });
+
+                // 微信内置浏览器自动音频上下文解锁兼容
+                document.addEventListener('WeixinJSBridgeReady', () => {
+                    if (this.experienceStarted && this.audioMode === 'all') {
+                        this.sfx.ensureContext();
+                        this.sfx.startBgm();
+                    }
+                }, false);
 
                 requestAnimationFrame(() => {
                     loader.style.display = 'none';
@@ -4431,7 +4684,10 @@
                     if (this.audioMode === 'all') this.sfx.startBgm();
                     this.sfx.play('tree');
                     syncAudioUI();
-                    this.enableCamera();
+                    // 手机端默认流畅触控优先，不强制弹出摄像头授权框；需要手势时可点击右上角「手势」随时开启
+                    if (!this.isMobileDevice()) {
+                        this.enableCamera();
+                    }
                 });
 
                 musicBtn.addEventListener('click', () => {
@@ -4480,6 +4736,14 @@
                 });
 
                 randomMemeBtn.addEventListener('click', () => this.showRandomMeme(true));
+                speechPrevBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.showMemeByIndex(this.memePresetIndex - 1);
+                });
+                speechNextBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.showMemeByIndex(this.memePresetIndex + 1);
+                });
 
                 wishForm.addEventListener('submit', (e) => {
                     e.preventDefault();
@@ -4508,6 +4772,7 @@
                 this.composer.setPixelRatio(this.pixelRatio);
                 this.composer.setSize(width, height);
                 this.bloomPass.resolution.set(Math.max(1, Math.floor(width * 0.5)), Math.max(1, Math.floor(height * 0.5)));
+                this.targetDist = this.getBaseCameraDistance();
                 if (this.cameraActive) this.syncHudCanvasSize();
             }
 
@@ -4652,6 +4917,7 @@
                 const wishContent = this.dom.wishInput.value.trim();
                 if (!wishContent) return;
                 this.dom.wishInput.value = '';
+                this.dom.wishInput.blur(); // 手机端提交后自动收起软键盘，直接欣赏愿望光球飞上圣诞树
                 this.dom.wishForm.classList.remove('is-nudge');
 
                 // 每写一个愿望，立刻增加 1 次今日盲盒抽签额度！
@@ -5299,8 +5565,9 @@
                 this.orbitYaw = damp(this.orbitYaw, this.targetYaw, 14.0, dt);
                 this.orbitPitch = damp(this.orbitPitch, this.targetPitch, 14.0, dt);
                 this.orbitDist = damp(this.orbitDist, this.targetDist, 14.0, dt);
+                this.lookY = damp(this.lookY, this.getDesiredLookY(), 7.0, dt);
 
-                const lookY = 1.8;
+                const lookY = this.lookY;
                 const horiz = Math.cos(this.orbitPitch) * this.orbitDist;
                 let shakeX = 0, shakeY = 0;
                 if (this.cameraShake > 0.005) {
