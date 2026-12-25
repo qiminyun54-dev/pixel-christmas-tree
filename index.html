@@ -1709,20 +1709,20 @@
     <div id="share-modal" class="modal-overlay" role="dialog" aria-modal="true" aria-label="圣诞贺卡分享海报">
         <div class="share-modal-card">
             <div class="share-modal-head">
-                <div class="share-modal-title">🎁 专属圣诞贺卡（带微信扫码）</div>
+                <div class="share-modal-title">🎁 圣诞贺卡</div>
                 <button type="button" class="share-close-x" id="share-close-btn" aria-label="关闭分享弹窗">×</button>
             </div>
             <div class="share-poster-frame">
-                <img id="share-poster-img" class="share-poster-img" src="icon-512.png?v=3" alt="圣诞贺卡海报">
+                <img id="share-poster-img" class="share-poster-img" src="icon-512.png?v=3" alt="圣诞贺卡">
             </div>
-            <div class="share-save-tip">📱 微信 / 手机直接长按上方贺卡，即可保存或转发给好友，对方长按扫码秒开！</div>
+            <div class="share-save-tip">长按图片保存或转发微信，扫码即可打开</div>
             <div class="share-custom-row">
-                <input type="text" id="share-greeting-input" maxlength="28" placeholder="自定义贺卡祝福（可选，回车更新）" aria-label="自定义贺卡祝福语">
+                <input type="text" id="share-greeting-input" maxlength="24" placeholder="自定义一句祝福（可选）" aria-label="自定义贺卡祝福语">
                 <button type="button" class="share-refresh-btn" id="share-refresh-btn">更新</button>
             </div>
             <div class="share-modal-actions">
-                <button type="button" class="share-action-btn primary" id="share-save-btn">保存贺卡图片</button>
-                <button type="button" class="share-action-btn" id="share-copy-btn">复制网址</button>
+                <button type="button" class="share-action-btn primary" id="share-save-btn">保存贺卡</button>
+                <button type="button" class="share-action-btn" id="share-copy-btn">复制链接</button>
             </div>
         </div>
     </div>
@@ -5412,6 +5412,7 @@
                     cvs.width = W;
                     cvs.height = H;
                     const ctx = cvs.getContext('2d');
+                    const fontSans = '-apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif';
 
                     const roundRectPath = (x, y, w, h, r) => {
                         ctx.beginPath();
@@ -5423,146 +5424,116 @@
                         ctx.closePath();
                     };
 
-                    // 1. 深蓝冬夜星空渐变底色 + 节日暖金/翠绿光晕
-                    const bgGrad = ctx.createRadialGradient(W * 0.5, H * 0.28, 40, W * 0.5, H * 0.36, H * 0.78);
-                    bgGrad.addColorStop(0, '#1a2d5e');
-                    bgGrad.addColorStop(0.52, '#0a122a');
+                    // 1. 丝绒深蓝冬夜星空背景 + 柔和暖金星辉光晕（大面积留白更高级）
+                    const bgGrad = ctx.createRadialGradient(W * 0.5, 430, 30, W * 0.5, 480, H * 0.78);
+                    bgGrad.addColorStop(0, '#182a58');
+                    bgGrad.addColorStop(0.55, '#091128');
                     bgGrad.addColorStop(1, '#050814');
                     ctx.fillStyle = bgGrad;
                     ctx.fillRect(0, 0, W, H);
 
-                    const goldAura = ctx.createRadialGradient(W * 0.5, 360, 20, W * 0.5, 360, 380);
-                    goldAura.addColorStop(0, 'rgba(255, 209, 102, 0.28)');
-                    goldAura.addColorStop(0.55, 'rgba(46, 168, 95, 0.14)');
-                    goldAura.addColorStop(1, 'rgba(0, 0, 0, 0)');
-                    ctx.fillStyle = goldAura;
+                    const halo = ctx.createRadialGradient(W * 0.5, 450, 40, W * 0.5, 450, 400);
+                    halo.addColorStop(0, 'rgba(255, 214, 118, 0.24)');
+                    halo.addColorStop(0.55, 'rgba(46, 168, 95, 0.10)');
+                    halo.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = halo;
                     ctx.fillRect(0, 0, W, H);
 
-                    // 精致点缀星光与像素雪花
+                    // 轻盈精致的四角星芒与微雪光点
                     const sparkles = [
-                        [118, 178, 12, '#ffd166'], [784, 194, 14, '#5ce1e6'],
-                        [96, 510, 9, '#fff8e7'], [808, 488, 11, '#ffd166'],
-                        [134, 770, 10, '#ff85b3'], [774, 756, 10, '#5ce1e6'],
-                        [220, 118, 8, '#fff8e7'], [692, 126, 9, '#ffd166']
+                        [126, 214, 11, '#ffe8a6'], [780, 232, 13, '#b8f3ff'],
+                        [102, 620, 8, '#fff8e7'], [804, 592, 10, '#ffe8a6'],
+                        [150, 845, 7, '#ffd1dc'], [758, 838, 8, '#b8f3ff']
                     ];
                     for (const [sx, sy, sr, col] of sparkles) {
                         ctx.fillStyle = col;
-                        ctx.globalAlpha = 0.85;
+                        ctx.globalAlpha = 0.78;
                         ctx.beginPath();
                         ctx.moveTo(sx, sy - sr);
-                        ctx.lineTo(sx + sr * 0.26, sy - sr * 0.26);
+                        ctx.lineTo(sx + sr * 0.24, sy - sr * 0.24);
                         ctx.lineTo(sx + sr, sy);
-                        ctx.lineTo(sx + sr * 0.26, sy + sr * 0.26);
+                        ctx.lineTo(sx + sr * 0.24, sy + sr * 0.24);
                         ctx.lineTo(sx, sy + sr);
-                        ctx.lineTo(sx - sr * 0.26, sy + sr * 0.26);
+                        ctx.lineTo(sx - sr * 0.24, sy + sr * 0.24);
                         ctx.lineTo(sx - sr, sy);
-                        ctx.lineTo(sx - sr * 0.26, sy - sr * 0.26);
+                        ctx.lineTo(sx - sr * 0.24, sy - sr * 0.24);
                         ctx.closePath();
                         ctx.fill();
                     }
-                    ctx.globalAlpha = 0.42;
+                    ctx.globalAlpha = 0.34;
                     ctx.fillStyle = '#e8f7ff';
-                    for (let i = 0; i < 34; i++) {
-                        const fx = ((i * 197 + 43) % 820) + 40;
-                        const fy = ((i * 313 + 81) % 940) + 60;
-                        const fr = 2.5 + (i % 4) * 1.3;
+                    for (let i = 0; i < 26; i++) {
+                        const fx = ((i * 211 + 59) % 810) + 45;
+                        const fy = ((i * 331 + 73) % 940) + 55;
+                        const fr = 2.0 + (i % 3) * 1.2;
                         ctx.beginPath();
                         ctx.arc(fx, fy, fr, 0, Math.PI * 2);
                         ctx.fill();
                     }
                     ctx.globalAlpha = 1;
 
-                    // 2. 外圈暖金节日边框 + 四角 8-Bit 青色装饰角
-                    roundRectPath(28, 28, W - 56, H - 56, 30);
-                    ctx.strokeStyle = 'rgba(255, 209, 102, 0.52)';
-                    ctx.lineWidth = 3;
-                    ctx.stroke();
-
-                    ctx.strokeStyle = 'rgba(92, 225, 230, 0.72)';
-                    ctx.lineWidth = 4;
-                    const cLen = 28;
-                    [[46, 46, 1, 1], [W - 46, 46, -1, 1], [46, H - 46, 1, -1], [W - 46, H - 46, -1, -1]].forEach(([cx, cy, dx, dy]) => {
-                        ctx.beginPath();
-                        ctx.moveTo(cx + dx * cLen, cy);
-                        ctx.lineTo(cx, cy);
-                        ctx.lineTo(cx, cy + dy * cLen);
-                        ctx.stroke();
-                    });
-
-                    // 3. 顶部圣诞徽章标签
-                    const badgeW = 468, badgeH = 52;
-                    roundRectPath((W - badgeW) / 2, 74, badgeW, badgeH, 26);
-                    const badgeGrad = ctx.createLinearGradient((W - badgeW) / 2, 74, (W + badgeW) / 2, 74);
-                    badgeGrad.addColorStop(0, 'rgba(255, 71, 111, 0.32)');
-                    badgeGrad.addColorStop(0.5, 'rgba(255, 209, 102, 0.30)');
-                    badgeGrad.addColorStop(1, 'rgba(92, 225, 230, 0.28)');
-                    ctx.fillStyle = badgeGrad;
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(255, 209, 102, 0.78)';
+                    // 2. 极简纤细香槟金单线外框
+                    roundRectPath(34, 34, W - 68, H - 68, 34);
+                    ctx.strokeStyle = 'rgba(255, 218, 132, 0.42)';
                     ctx.lineWidth = 2;
                     ctx.stroke();
 
-                    ctx.fillStyle = '#fff6b3';
-                    ctx.font = '800 24px "SF Mono", "Courier New", sans-serif';
+                    // 3. 顶部极简英文字标 + 细星线
                     ctx.textAlign = 'center';
                     ctx.textBaseline = 'middle';
-                    ctx.fillText('★  MERRY CHRISTMAS · 2026  ★', W / 2, 101);
+                    ctx.fillStyle = '#ffe9a8';
+                    ctx.font = '600 26px "SF Mono", "Courier New", sans-serif';
+                    ctx.fillText('M E R R Y   C H R I S T M A S', W / 2, 114);
 
-                    // 4. 居中发光圣诞树主视觉卡片 (480x480)
-                    const artS = 480, artX = (W - artS) / 2, artY = 160;
+                    ctx.strokeStyle = 'rgba(255, 218, 132, 0.32)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(W / 2 - 120, 150);
+                    ctx.lineTo(W / 2 - 18, 150);
+                    ctx.moveTo(W / 2 + 18, 150);
+                    ctx.lineTo(W / 2 + 120, 150);
+                    ctx.stroke();
+                    ctx.fillStyle = '#ffd166';
+                    ctx.font = '600 18px sans-serif';
+                    ctx.fillText('✦', W / 2, 150);
+
+                    // 4. 大尺寸居中发光圣诞树主画作 (556x556)，无冗余框线干扰
+                    const artS = 556, artX = (W - artS) / 2, artY = 196;
                     ctx.save();
-                    ctx.shadowColor = 'rgba(255, 209, 102, 0.42)';
-                    ctx.shadowBlur = 44;
-                    roundRectPath(artX, artY, artS, artS, 44);
+                    ctx.shadowColor = 'rgba(255, 212, 110, 0.36)';
+                    ctx.shadowBlur = 52;
+                    roundRectPath(artX, artY, artS, artS, 56);
                     ctx.fillStyle = '#091026';
                     ctx.fill();
                     ctx.restore();
 
                     ctx.save();
-                    roundRectPath(artX, artY, artS, artS, 44);
+                    roundRectPath(artX, artY, artS, artS, 56);
                     ctx.clip();
                     ctx.drawImage(heroImg, artX, artY, artS, artS);
                     ctx.restore();
 
-                    roundRectPath(artX, artY, artS, artS, 44);
-                    ctx.strokeStyle = 'rgba(255, 209, 102, 0.82)';
-                    ctx.lineWidth = 4;
-                    ctx.stroke();
-
-                    // 5. 主标题 & 亮点行
-                    ctx.fillStyle = '#ffd166';
-                    ctx.shadowColor = 'rgba(143, 29, 58, 0.9)';
-                    ctx.shadowOffsetX = 3;
-                    ctx.shadowOffsetY = 4;
-                    ctx.shadowBlur = 0;
-                    ctx.font = '900 56px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-                    ctx.fillText('圣诞快乐 · 拆星海盲盒', W / 2, 704);
-                    ctx.shadowColor = 'transparent';
-                    ctx.shadowOffsetX = 0;
-                    ctx.shadowOffsetY = 0;
-
-                    ctx.fillStyle = '#a8f0ff';
-                    ctx.font = '700 26px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-                    ctx.fillText('3D 像素圣诞树  ·  每人每日 20 抽  ·  1% 爆欧皇 SSR', W / 2, 768);
-
-                    // 6. 祝福寄语卡片区（支持自定义祝福或当前许愿内容）
-                    const quote = customGreeting || '愿你岁岁常欢愉，万事皆胜意，圣诞快乐！';
-                    const qBoxX = 76, qBoxY = 816, qBoxW = W - 152, qBoxH = 166;
-                    roundRectPath(qBoxX, qBoxY, qBoxW, qBoxH, 22);
-                    ctx.fillStyle = 'rgba(255, 209, 102, 0.11)';
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(255, 209, 102, 0.56)';
+                    roundRectPath(artX, artY, artS, artS, 56);
+                    ctx.strokeStyle = 'rgba(255, 218, 132, 0.56)';
                     ctx.lineWidth = 2.5;
                     ctx.stroke();
 
-                    ctx.fillStyle = '#fff8e7';
-                    ctx.font = '700 32px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-                    const quoted = `「${quote}」`;
-                    // 按宽度自动折行（最多 2 行，美观居中）
+                    // 5. 简洁高级的主标题 + 一句纯粹祝福（无冗余功能介绍）
+                    ctx.fillStyle = '#ffdc80';
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+                    ctx.shadowBlur = 16;
+                    ctx.font = `800 58px ${fontSans}`;
+                    ctx.fillText('圣 诞 快 乐', W / 2, 842);
+                    ctx.shadowColor = 'transparent';
+                    ctx.shadowBlur = 0;
+
+                    const quote = customGreeting || '愿你平安喜乐，万事胜意';
+                    ctx.fillStyle = 'rgba(255, 248, 232, 0.90)';
+                    ctx.font = `500 31px ${fontSans}`;
                     const lines = [];
                     let cur = '';
-                    for (const ch of quoted) {
-                        if (ctx.measureText(cur + ch).width > qBoxW - 64 && cur.length > 0) {
+                    for (const ch of quote) {
+                        if (ctx.measureText(cur + ch).width > W - 180 && cur.length > 0) {
                             lines.push(cur);
                             cur = ch;
                         } else {
@@ -5571,54 +5542,48 @@
                     }
                     if (cur) lines.push(cur);
                     const shownLines = lines.slice(0, 2);
-                    const lineGap = 44;
-                    const startY = qBoxY + 56 + (shownLines.length === 1 ? 14 : 0);
+                    const qStartY = shownLines.length === 1 ? 920 : 906;
                     shownLines.forEach((ln, idx) => {
-                        ctx.fillText(ln, W / 2, startY + idx * lineGap);
+                        ctx.fillText(ln, W / 2, qStartY + idx * 44);
                     });
 
-                    ctx.fillStyle = 'rgba(255, 209, 102, 0.88)';
-                    ctx.font = '700 21px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-                    ctx.fillText('★ 写圣诞愿望挂树枝 +1 抽，中 1% SSR 代表愿望必实现 ★', W / 2, qBoxY + qBoxH - 28);
-
-                    // 7. 底部微信长按扫码信息栏
-                    const footX = 68, footY = 1022, footW = W - 136, footH = 264;
-                    roundRectPath(footX, footY, footW, footH, 24);
-                    ctx.fillStyle = 'rgba(9, 15, 36, 0.92)';
-                    ctx.fill();
-                    ctx.strokeStyle = 'rgba(92, 225, 230, 0.45)';
-                    ctx.lineWidth = 2.5;
+                    // 6. 渐隐细金分割线 + 极简底部二维码区（无厚重方框）
+                    const divGrad = ctx.createLinearGradient(110, 1018, W - 110, 1018);
+                    divGrad.addColorStop(0, 'rgba(255, 218, 132, 0)');
+                    divGrad.addColorStop(0.5, 'rgba(255, 218, 132, 0.36)');
+                    divGrad.addColorStop(1, 'rgba(255, 218, 132, 0)');
+                    ctx.strokeStyle = divGrad;
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.moveTo(110, 1018);
+                    ctx.lineTo(W - 110, 1018);
                     ctx.stroke();
 
-                    // 右侧纯白高对比度微信可秒扫二维码卡片
-                    const qrCardS = 216;
-                    const qrCardX = footX + footW - qrCardS - 24;
-                    const qrCardY = footY + (footH - qrCardS) / 2;
-                    roundRectPath(qrCardX, qrCardY, qrCardS, qrCardS, 18);
+                    // 右侧纯白高对比度二维码（保留完整留白确保微信秒扫）
+                    const qrCardS = 194;
+                    const qrCardX = W - 96 - qrCardS;
+                    const qrCardY = 1064;
+                    ctx.save();
+                    ctx.shadowColor = 'rgba(0, 0, 0, 0.45)';
+                    ctx.shadowBlur = 20;
+                    roundRectPath(qrCardX, qrCardY, qrCardS, qrCardS, 20);
                     ctx.fillStyle = '#ffffff';
                     ctx.fill();
+                    ctx.restore();
                     ctx.imageSmoothingEnabled = false;
                     ctx.drawImage(qrImg, qrCardX + 8, qrCardY + 8, qrCardS - 16, qrCardS - 16);
                     ctx.imageSmoothingEnabled = true;
 
-                    // 左侧指引文案
+                    // 左侧克制双行落款
                     ctx.textAlign = 'left';
-                    const lx = footX + 34;
-                    ctx.fillStyle = '#ffd166';
-                    ctx.font = '900 35px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-                    ctx.fillText('微信长按识别二维码', lx, footY + 72);
+                    const lx = 96;
+                    ctx.fillStyle = '#ffe9a8';
+                    ctx.font = `700 32px ${fontSans}`;
+                    ctx.fillText('长按扫码 · 点亮圣诞树', lx, 1136);
 
-                    ctx.fillStyle = '#fff8e7';
-                    ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-                    ctx.fillText('点亮你的专属 3D 像素圣诞树', lx, footY + 124);
-
-                    ctx.fillStyle = '#5ce1e6';
-                    ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-                    ctx.fillText('🎵 圣诞八音盒 BGM · 点星海方块抽签', lx, footY + 168);
-
-                    ctx.fillStyle = 'rgba(255, 248, 231, 0.72)';
-                    ctx.font = '700 20px -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif';
-                    ctx.fillText('✨ 手机打开即玩 · 免费畅享每日 20 抽', lx, footY + 212);
+                    ctx.fillStyle = 'rgba(255, 248, 232, 0.54)';
+                    ctx.font = '500 22px "SF Mono", "Courier New", sans-serif';
+                    ctx.fillText('2026 . 12 . 25', lx, 1188);
 
                     this._lastPosterDataUrl = cvs.toDataURL('image/jpeg', 0.92);
                     this.dom.sharePosterImg.src = this._lastPosterDataUrl;
