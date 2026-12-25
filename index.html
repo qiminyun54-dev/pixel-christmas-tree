@@ -1438,6 +1438,10 @@
         <img src="share-icon.jpg?v=3" width="320" height="320" alt="圣诞快乐 · 3D 像素圣诞树">
     </div>
 
+    <!-- 原生 HTML5 立体声圣诞 BGM 与 SSR 凯旋音效（绕过 iPhone 侧边静音键对纯 WebAudio 的静音限制，微信/Safari 均可用） -->
+    <audio id="xmas-bgm" src="bgm-xmas.mp3" loop preload="auto" playsinline webkit-playsinline></audio>
+    <audio id="sfx-ssr-audio" src="sfx-ssr.mp3" preload="auto" playsinline webkit-playsinline></audio>
+
     <div id="start-screen">
         <img class="start-logo" src="icon-192.png?v=3" width="84" height="84" alt="圣诞树 Logo">
         <div class="start-badge">8-BIT EDITION · PIXEL CHRISTMAS &amp; 1% SSR GACHA</div>
@@ -2626,6 +2630,13 @@
                 this.enabled = true;
                 this.bgmEnabled = true;
                 this.bgmRunning = false;
+                this.usingHtmlAudio = false;
+                this.bgmAudio = document.getElementById('xmas-bgm');
+                this.ssrAudio = document.getElementById('sfx-ssr-audio');
+                this.bgmBaseVol = 0.62;
+                this.duckTimer = null;
+                this.ssrPrimed = false;
+                this.webaudioUnlocked = false;
                 this.bgmGain = null;
                 this.bgmFilter = null;
                 this.noiseBuffer = null;
@@ -2633,6 +2644,56 @@
                 this.bgmStep = 0;
                 this.bgmNextTime = 0;
                 this.stepDur = 0.21; // ~142 BPM 轻快圣诞八分音符
+            }
+
+            isBgmActuallyPlaying() {
+                if (this.bgmAudio && this.usingHtmlAudio) {
+                    return !this.bgmAudio.paused && !this.bgmAudio.ended;
+                }
+                return this.bgmRunning && !!this.bgmTimer && this.ctx && this.ctx.state === 'running';
+            }
+
+            unlockAudioSession() {
+                // iOS 17+ Safari 声明媒体播放通道，避免侧边静音键把 WebAudio 音效一并静音
+                if (navigator.audioSession) {
+                    try { navigator.audioSession.type = 'playback'; } catch (_) {}
+                }
+                const ctx = this.ensureContext();
+                if (ctx && !this.webaudioUnlocked) {
+                    try {
+                        const silent = ctx.createBuffer(1, 1, ctx.sampleRate);
+                        const src = ctx.createBufferSource();
+                        src.buffer = silent;
+                        src.connect(ctx.destination);
+                        src.start(0);
+                        this.webaudioUnlocked = true;
+                    } catch (_) {}
+                }
+                // 首次点击顺便预解锁 SSR MP3 音频标签，确保后续手势或点击抽中 1% SSR 时 iOS/微信也能响亮播放
+                if (this.ssrAudio && !this.ssrPrimed) {
+                    this.ssrPrimed = true;
+                    try {
+                        this.ssrAudio.muted = true;
+                        const p = this.ssrAudio.play();
+                        if (p && typeof p.then === 'function') {
+                            p.then(() => {
+                                this.ssrAudio.pause();
+                                this.ssrAudio.currentTime = 0;
+                                this.ssrAudio.muted = false;
+                            }).catch(() => {
+                                this.ssrAudio.muted = false;
+                                this.ssrPrimed = false;
+                            });
+                        } else {
+                            this.ssrAudio.pause();
+                            this.ssrAudio.currentTime = 0;
+                            this.ssrAudio.muted = false;
+                        }
+                    } catch (_) {
+                        this.ssrAudio.muted = false;
+                        this.ssrPrimed = false;
+                    }
+                }
             }
 
             ensureContext() {
@@ -2654,30 +2715,90 @@
                     const ch = this.noiseBuffer.getChannelData(0);
                     for (let i = 0; i < len; i++) ch[i] = Math.random() * 2 - 1;
                 }
-                if (this.ctx.state === 'suspended') this.ctx.resume().catch(() => {});
+                if (this.ctx.state === 'suspended' || this.ctx.state === 'interrupted') {
+                    this.ctx.resume().catch(() => {});
+                }
                 return this.ctx;
             }
 
-            startBgm() {
-                if (!this.bgmEnabled || this.bgmRunning) return;
+            startSynthBgm() {
+                if (!this.bgmEnabled || this.bgmTimer) return;
                 const ctx = this.ensureContext();
                 if (!ctx) return;
                 this.bgmRunning = true;
+                this.usingHtmlAudio = false;
                 this.bgmNextTime = ctx.currentTime + 0.06;
                 this.bgmGain.gain.cancelScheduledValues(ctx.currentTime);
                 this.bgmGain.gain.setValueAtTime(0.24, ctx.currentTime);
                 this.bgmTimer = setInterval(() => this.scheduleBgm(), 75);
             }
 
-            stopBgm() {
-                this.bgmRunning = false;
+            stopSynthBgm() {
                 if (this.bgmTimer) {
                     clearInterval(this.bgmTimer);
                     this.bgmTimer = null;
                 }
             }
 
-            duckBgm(durationSec = 2.8) {
+            startBgm() {
+                if (!this.bgmEnabled) return;
+                if (this.bgmAudio) {
+                    this.bgmAudio.loop = true;
+                    this.bgmAudio.volume = this.bgmBaseVol;
+                    if (!this.bgmAudio.paused && !this.bgmAudio.ended) {
+                        this.bgmRunning = true;
+                        this.usingHtmlAudio = true;
+                        this.stopSynthBgm();
+                        return;
+                    }
+                    try {
+                        const playPromise = this.bgmAudio.play();
+                        this.bgmRunning = true;
+                        this.usingHtmlAudio = true;
+                        this.stopSynthBgm();
+                        if (playPromise && typeof playPromise.then === 'function') {
+                            playPromise.then(() => {
+                                if (!this.bgmEnabled) {
+                                    this.bgmAudio.pause();
+                                    this.bgmRunning = false;
+                                }
+                            }).catch(() => {
+                                this.usingHtmlAudio = false;
+                                this.bgmRunning = false;
+                                // 仅当音频文件确实加载出错时才降级到纯 WebAudio 编曲机；若只是被自动播放拦截，留给下一次触屏立即触发
+                                if (this.bgmAudio.error) {
+                                    this.startSynthBgm();
+                                }
+                            });
+                        }
+                        return;
+                    } catch (_) {
+                        this.usingHtmlAudio = false;
+                    }
+                }
+                this.startSynthBgm();
+            }
+
+            stopBgm() {
+                this.bgmRunning = false;
+                clearTimeout(this.duckTimer);
+                this.stopSynthBgm();
+                if (this.bgmAudio) {
+                    try { this.bgmAudio.pause(); } catch (_) {}
+                }
+            }
+
+            duckBgm(durationSec = 3.0) {
+                if (this.bgmAudio && this.usingHtmlAudio && !this.bgmAudio.paused) {
+                    this.bgmAudio.volume = 0.14;
+                    clearTimeout(this.duckTimer);
+                    this.duckTimer = setTimeout(() => {
+                        if (this.bgmAudio && this.bgmEnabled) {
+                            this.bgmAudio.volume = this.bgmBaseVol;
+                        }
+                    }, Math.round(durationSec * 1000));
+                    return;
+                }
                 if (!this.ctx || !this.bgmGain || !this.bgmRunning) return;
                 const t = this.ctx.currentTime;
                 this.bgmGain.gain.cancelScheduledValues(t);
@@ -2689,7 +2810,10 @@
 
             scheduleBgm() {
                 if (!this.bgmRunning || !this.bgmEnabled || !this.ctx) return;
-                if (this.ctx.state === 'suspended') return;
+                if (this.ctx.state !== 'running') return;
+                if (this.bgmNextTime < this.ctx.currentTime - 0.5) {
+                    this.bgmNextTime = this.ctx.currentTime + 0.04;
+                }
                 const lookahead = 0.24;
                 while (this.bgmNextTime < this.ctx.currentTime + lookahead) {
                     const step = this.bgmStep;
@@ -2794,45 +2918,58 @@
                 else if (kind === 'bonus') this.playSequence([[987.77, 0.06], [1318.51, 0.07], [1567.98, 0.14]], 'square', 0.048);
                 else if (kind === 'empty') this.playSequence([[349.23, 0.07], [261.63, 0.14]], 'triangle', 0.058);
                 else if (kind === 'ssr') {
-                    // 豪华 4 轨 8-Bit SSR 中头奖凯旋交响（自动压低 BGM + 金光滑音 + 凯旋铜管主旋律 + 和声低音 + 礼花爆竹）
-                    const ctx = this.ensureContext();
-                    if (!ctx) return;
                     this.duckBgm(3.1);
-                    const t0 = ctx.currentTime;
-
-                    // 轨 1：金光转盘暴击爬升叮叮声 (0.00s - 0.28s)
-                    const shimmer = [1046.5, 1318.5, 1567.98, 2093.0, 2637.02];
-                    shimmer.forEach((f, idx) => {
-                        this.scheduleTone(f, t0 + idx * 0.052, 0.14, 'triangle', 0.075);
-                    });
-
-                    // 轨 2：经典 RPG 抽中头奖胜利号角主旋律 (0.24s - 2.25s)
-                    const fanfareLead = [
-                        [523.25, 0.09, 0.24], [659.25, 0.09, 0.34], [783.99, 0.09, 0.44], [1046.5, 0.28, 0.54],
-                        [783.99, 0.09, 0.86], [880.00, 0.09, 0.96], [987.77, 0.09, 1.06], [1046.5, 0.24, 1.16],
-                        [1174.66, 0.11, 1.44], [1318.51, 0.12, 1.56], [1567.98, 0.56, 1.70]
-                    ];
-                    fanfareLead.forEach(([f, dur, off]) => {
-                        this.scheduleTone(f, t0 + off, dur, 'square', 0.068);
-                        this.scheduleTone(f * 1.003, t0 + off, dur, 'triangle', 0.042);
-                    });
-
-                    // 轨 3：厚重温暖的低音和弦进行 (C -> G -> F -> G -> C)
-                    const fanfareBass = [
-                        [261.63, 0.30, 0.24], [329.63, 0.30, 0.54], [196.00, 0.30, 0.86],
-                        [349.23, 0.26, 1.16], [392.00, 0.24, 1.44], [523.25, 0.60, 1.70],
-                        [261.63, 0.60, 1.70]
-                    ];
-                    fanfareBass.forEach(([f, dur, off]) => {
-                        this.scheduleTone(f, t0 + off, dur, 'triangle', 0.085);
-                    });
-
-                    // 轨 4：礼花齐射爆破声 + 铃铛星光尾音（与 6 波 3D 烟花节奏呼应）
-                    [0.26, 0.56, 0.88, 1.24, 1.66].forEach((off, idx) => {
-                        this.scheduleFireworkPop(t0 + off, 1550 + idx * 140, 0.095);
-                        this.scheduleTone(2093.0 + idx * 180, t0 + off + 0.04, 0.22, 'sine', 0.038);
-                    });
+                    // 优先用原生 MP3 播放 4 轨 SSR 凯旋交响（iPhone 静音键开启时也能听见中奖音效！）
+                    if (this.ssrAudio) {
+                        try {
+                            this.ssrAudio.muted = false;
+                            this.ssrAudio.volume = 0.92;
+                            this.ssrAudio.currentTime = 0;
+                            const p = this.ssrAudio.play();
+                            if (p && typeof p.catch === 'function') {
+                                p.catch(() => this.playSynthSSR());
+                            }
+                            return;
+                        } catch (_) {}
+                    }
+                    this.playSynthSSR();
                 }
+            }
+
+            playSynthSSR() {
+                // 纯 WebAudio 兜底 4 轨 SSR 凯旋交响
+                const ctx = this.ensureContext();
+                if (!ctx) return;
+                const t0 = ctx.currentTime;
+
+                const shimmer = [1046.5, 1318.5, 1567.98, 2093.0, 2637.02];
+                shimmer.forEach((f, idx) => {
+                    this.scheduleTone(f, t0 + idx * 0.052, 0.14, 'triangle', 0.075);
+                });
+
+                const fanfareLead = [
+                    [523.25, 0.09, 0.24], [659.25, 0.09, 0.34], [783.99, 0.09, 0.44], [1046.5, 0.28, 0.54],
+                    [783.99, 0.09, 0.86], [880.00, 0.09, 0.96], [987.77, 0.09, 1.06], [1046.5, 0.24, 1.16],
+                    [1174.66, 0.11, 1.44], [1318.51, 0.12, 1.56], [1567.98, 0.56, 1.70]
+                ];
+                fanfareLead.forEach(([f, dur, off]) => {
+                    this.scheduleTone(f, t0 + off, dur, 'square', 0.068);
+                    this.scheduleTone(f * 1.003, t0 + off, dur, 'triangle', 0.042);
+                });
+
+                const fanfareBass = [
+                    [261.63, 0.30, 0.24], [329.63, 0.30, 0.54], [196.00, 0.30, 0.86],
+                    [349.23, 0.26, 1.16], [392.00, 0.24, 1.44], [523.25, 0.60, 1.70],
+                    [261.63, 0.60, 1.70]
+                ];
+                fanfareBass.forEach(([f, dur, off]) => {
+                    this.scheduleTone(f, t0 + off, dur, 'triangle', 0.085);
+                });
+
+                [0.26, 0.56, 0.88, 1.24, 1.66].forEach((off, idx) => {
+                    this.scheduleFireworkPop(t0 + off, 1550 + idx * 140, 0.095);
+                    this.scheduleTone(2093.0 + idx * 180, t0 + off + 0.04, 0.22, 'sine', 0.038);
+                });
             }
 
             dispose() {
@@ -4681,13 +4818,21 @@
                     this.targetDist = clamp(this.targetDist + e.deltaY * 0.02, 16, 60);
                 }, { passive: false });
 
-                // 微信内置浏览器自动音频上下文解锁兼容
-                document.addEventListener('WeixinJSBridgeReady', () => {
-                    if (this.experienceStarted && this.audioMode === 'all') {
+                // 微信内置浏览器自动音频解锁 + 手机端触屏自动续播兜底
+                this._ensureMobileAudio = () => {
+                    if (!this.experienceStarted) return;
+                    if (this.audioMode === 'all') {
+                        if (!this.sfx.isBgmActuallyPlaying()) {
+                            this.sfx.startBgm();
+                        }
+                        this.sfx.unlockAudioSession();
+                    } else if (this.audioMode === 'sfx') {
                         this.sfx.ensureContext();
-                        this.sfx.startBgm();
                     }
-                }, false);
+                };
+                document.addEventListener('WeixinJSBridgeReady', this._ensureMobileAudio, false);
+                document.addEventListener('touchstart', this._ensureMobileAudio, { capture: true, passive: true });
+                document.addEventListener('pointerdown', this._ensureMobileAudio, { capture: true, passive: true });
 
                 requestAnimationFrame(() => {
                     loader.style.display = 'none';
@@ -4715,8 +4860,8 @@
                     this.experienceStarted = true;
                     startScreen.classList.add('hidden');
                     uiLayer.classList.add('visible');
-                    this.sfx.ensureContext();
                     if (this.audioMode === 'all') this.sfx.startBgm();
+                    this.sfx.unlockAudioSession();
                     this.sfx.play('tree');
                     syncAudioUI();
                     // 手机端默认流畅触控优先，不强制弹出摄像头授权框；需要手势时可点击右上角「手势」随时开启
@@ -4741,8 +4886,8 @@
                         this.audioMode = 'all';
                         this.sfx.enabled = true;
                         this.sfx.bgmEnabled = true;
-                        this.sfx.ensureContext();
                         this.sfx.startBgm();
+                        this.sfx.unlockAudioSession();
                         this.sfx.play('tree');
                     }
                     syncAudioUI();
@@ -5746,6 +5891,11 @@
                 window.removeEventListener('resize', this.handleResize);
                 document.removeEventListener('visibilitychange', this.handleVisibilityChange);
                 window.removeEventListener('keydown', this.handleKeyDown);
+                if (this._ensureMobileAudio) {
+                    document.removeEventListener('WeixinJSBridgeReady', this._ensureMobileAudio, false);
+                    document.removeEventListener('touchstart', this._ensureMobileAudio, { capture: true });
+                    document.removeEventListener('pointerdown', this._ensureMobileAudio, { capture: true });
+                }
 
                 this.voxelGeo?.dispose();
                 this.voxelMat?.dispose();
