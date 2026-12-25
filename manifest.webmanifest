@@ -1,7 +1,7 @@
 {
-  "name": "8-Bit 像素圣诞树 · 圣诞盲盒与许愿便签",
+  "name": "🎄 像素圣诞树 · 圣诞盲盒与许愿便签",
   "short_name": "像素圣诞树",
-  "description": "3D 像素体素圣诞树 + 33 款 3D 梗图星海盲盒（每人每日独立 20 抽，1% 隐藏 SSR 代表愿望必实现）+ 内置 8-Bit 圣诞乐曲",
+  "description": "圣诞特惠：每人每日独立 20 次星海盲盒抽签（写愿望 +1 次），抽中 1% 隐藏 SSR 代表愿望必实现！",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -9,22 +9,16 @@
   "theme_color": "#080c1a",
   "icons": [
     {
-      "src": "icon-192.png",
+      "src": "icon-192.png?v=3",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "icon-512.png",
+      "src": "icon-512.png?v=3",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "favicon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
-      "purpose": "any"
     }
   ]
 }

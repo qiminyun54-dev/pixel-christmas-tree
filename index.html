@@ -3,25 +3,32 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-    <title>🎄 8-BIT MERRY CHRISTMAS · 像素圣诞树 &amp; 33 款 3D 梗图 (含 SSR 头奖)</title>
-    <meta name="description" content="3D 像素体素圣诞树 + 33 款 3D 梗图星海盲盒（每人每日独立 20 抽，写愿望 +1 次，1% 隐藏 SSR 代表愿望必实现）+ 内置 8-Bit 圣诞乐曲与 AI 手势互动">
+    <title>🎄 圣诞快乐 · 3D 像素圣诞树 &amp; 盲盒许愿</title>
+    <meta name="description" content="圣诞特惠：每人每日独立 20 次星海盲盒抽签（写愿望 +1 次），抽中 1% 隐藏 SSR 代表你的圣诞愿望必将实现！">
     <meta name="theme-color" content="#080c1a">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="像素圣诞树">
+    <meta itemprop="name" content="🎄 圣诞快乐 · 3D 像素圣诞树 &amp; 盲盒许愿">
+    <meta itemprop="description" content="圣诞特惠：每人每日独立 20 次星海盲盒抽签（写愿望 +1 次），1% 抽中 SSR 代表愿望必实现！">
+    <meta itemprop="image" content="https://qiminyun54-dev.github.io/pixel-christmas-tree/share-icon.jpg?v=3">
     <meta property="og:type" content="website">
-    <meta property="og:title" content="🎄 8-Bit 像素圣诞树 · 圣诞盲盒 &amp; 许愿便签">
+    <meta property="og:title" content="🎄 圣诞快乐 · 3D 像素圣诞树 &amp; 盲盒许愿">
     <meta property="og:description" content="圣诞特惠：每人每日独立 20 次星海盲盒抽签（写愿望 +1 次），抽中 1% 隐藏 SSR 代表你的圣诞愿望必将实现！">
-    <meta property="og:image" content="https://qiminyun54-dev.github.io/pixel-christmas-tree/icon-512.png">
+    <meta property="og:image" content="https://qiminyun54-dev.github.io/pixel-christmas-tree/share-icon.jpg?v=3">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="512">
+    <meta property="og:image:height" content="512">
     <meta property="og:url" content="https://qiminyun54-dev.github.io/pixel-christmas-tree/">
-    <link rel="icon" type="image/svg+xml" href="favicon.svg">
-    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
-    <link rel="shortcut icon" href="favicon.ico">
-    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
-    <link rel="manifest" href="manifest.webmanifest">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@500;700;900&family=Press+Start+2P&family=Silkscreen:wght@400;700&display=swap" rel="stylesheet">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:title" content="🎄 圣诞快乐 · 3D 像素圣诞树 &amp; 盲盒许愿">
+    <meta name="twitter:description" content="每人每日独立 20 次星海盲盒抽签，1% 中 SSR 代表愿望必实现！">
+    <meta name="twitter:image" content="https://qiminyun54-dev.github.io/pixel-christmas-tree/share-icon.jpg?v=3">
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon-64.png?v=3">
+    <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=3">
+    <link rel="shortcut icon" href="favicon.ico?v=3">
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=3">
+    <link rel="manifest" href="manifest.webmanifest?v=3">
     <style>
         :root {
             --bg: #080c1a;
@@ -35,9 +42,9 @@
             --panel-strong: rgba(12, 17, 36, 0.95);
             --border-dim: rgba(255, 209, 102, 0.42);
             --pixel-shadow: 4px 4px 0 rgba(0, 0, 0, 0.72);
-            --font-pixel: 'Press Start 2P', 'Silkscreen', monospace;
-            --font-ui: 'Silkscreen', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            --font-body: 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            --font-pixel: 'SF Mono', 'Courier New', Consolas, Menlo, monospace;
+            --font-ui: 'SF Mono', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+            --font-body: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
         }
 
         * { box-sizing: border-box; }
@@ -141,6 +148,18 @@
         #start-screen.hidden {
             opacity: 0;
             pointer-events: none;
+        }
+
+        .start-logo {
+            width: clamp(68px, 16vw, 88px);
+            height: clamp(68px, 16vw, 88px);
+            margin-bottom: 14px;
+            border-radius: 20px;
+            border: 2px solid rgba(255, 209, 102, 0.78);
+            box-shadow:
+                0 8px 26px rgba(0, 0, 0, 0.65),
+                0 0 28px rgba(255, 209, 102, 0.34);
+            object-fit: cover;
         }
 
         .start-badge {
@@ -1412,21 +1431,15 @@
             .feature-chip { font-size: 0.72rem; padding: 4px 8px; }
         }
     </style>
-
-    <script type="importmap">
-        {
-            "imports": {
-                "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
-                "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
-            }
-        }
-    </script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js" crossorigin="anonymous" defer></script>
-    <script src="https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js" crossorigin="anonymous" defer></script>
 </head>
 <body>
+    <!-- 微信 / QQ 分享卡片抓图兼容节点（首张 >= 300x300 非 display:none 图片，确保转发链接显示精美圣诞树封面） -->
+    <div style="position:fixed;left:-9999px;top:0;width:320px;height:320px;overflow:hidden;opacity:0.01;pointer-events:none;z-index:-1;" aria-hidden="true">
+        <img src="share-icon.jpg?v=3" width="320" height="320" alt="圣诞快乐 · 3D 像素圣诞树">
+    </div>
 
     <div id="start-screen">
+        <img class="start-logo" src="icon-192.png?v=3" width="84" height="84" alt="圣诞树 Logo">
         <div class="start-badge">8-BIT EDITION · PIXEL CHRISTMAS &amp; 1% SSR GACHA</div>
         <div class="start-title">MERRY<br>CHRISTMAS</div>
         <div class="start-caption">内置 8-Bit 圣诞乐曲、3D 像素圣诞树与 33 款梗图星海盲盒！圣诞节特惠：每位访客每日独立享 20 次盲盒抽签（写愿望 +1 次），抽中 1% 隐藏 SSR 代表你的圣诞愿望必将实现！</div>
@@ -1547,12 +1560,22 @@
 
     <div id="canvas-container"></div>
 
+    <script>
+        // 若手机端遇到极旧内核或网络中断导致模块未启动，6 秒后给出明确提示而非永久卡住
+        setTimeout(function () {
+            if (!window.__xmasBooted) {
+                var lt = document.getElementById('loading-text');
+                if (lt) lt.textContent = '加载超时：请刷新重试，或点击右上角「···」选择用系统浏览器（Safari / Chrome）打开';
+            }
+        }, 6500);
+    </script>
+
     <script type="module">
-        import * as THREE from 'three';
-        import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
-        import { RenderPixelatedPass } from 'three/addons/postprocessing/RenderPixelatedPass.js';
-        import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
-        import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+        import * as THREE from './vendor/three/build/three.module.min.js';
+        import { EffectComposer } from './vendor/three/examples/jsm/postprocessing/EffectComposer.js';
+        import { RenderPixelatedPass } from './vendor/three/examples/jsm/postprocessing/RenderPixelatedPass.js';
+        import { UnrealBloomPass } from './vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js';
+        import { OutputPass } from './vendor/three/examples/jsm/postprocessing/OutputPass.js';
 
         // =====================================================================
         // 1. 配置与 24 款手绘 16x17 经典 3D 像素梗图库
@@ -4030,32 +4053,44 @@
             }
 
             initPostProcessing() {
-                this.composer = new EffectComposer(this.renderer);
-                this.composer.setPixelRatio(this.pixelRatio);
-                const preset = PIXEL_PRESETS[this.pixelPresetIndex];
+                this.useComposer = false;
+                try {
+                    this.composer = new EffectComposer(this.renderer);
+                    this.composer.setPixelRatio(this.pixelRatio);
+                    const preset = PIXEL_PRESETS[this.pixelPresetIndex];
 
-                this.pixelPass = new RenderPixelatedPass(preset.size, this.scene, this.camera, {
-                    normalEdgeStrength: 0.32,
-                    depthEdgeStrength: 0.42
-                });
-                this.composer.addPass(this.pixelPass);
+                    this.pixelPass = new RenderPixelatedPass(preset.size, this.scene, this.camera, {
+                        normalEdgeStrength: 0.32,
+                        depthEdgeStrength: 0.42
+                    });
+                    this.composer.addPass(this.pixelPass);
 
-                this.bloomPass = new UnrealBloomPass(
-                    new THREE.Vector2(Math.max(1, Math.floor(window.innerWidth * 0.5)), Math.max(1, Math.floor(window.innerHeight * 0.5))),
-                    this.baseBloomStrength,
-                    0.35,
-                    0.86
-                );
-                this.composer.addPass(this.bloomPass);
-                this.composer.addPass(new OutputPass());
+                    this.bloomPass = new UnrealBloomPass(
+                        new THREE.Vector2(Math.max(1, Math.floor(window.innerWidth * 0.5)), Math.max(1, Math.floor(window.innerHeight * 0.5))),
+                        this.baseBloomStrength,
+                        0.35,
+                        0.86
+                    );
+                    this.composer.addPass(this.bloomPass);
+                    this.composer.addPass(new OutputPass());
+                    this.useComposer = true;
+                } catch (err) {
+                    console.warn('Post-processing fallback to direct WebGL renderer:', err);
+                    this.composer = null;
+                    this.pixelPass = null;
+                    this.bloomPass = null;
+                    this.useComposer = false;
+                }
             }
 
             cyclePixelPreset() {
                 this.pixelPresetIndex = (this.pixelPresetIndex + 1) % PIXEL_PRESETS.length;
                 const preset = PIXEL_PRESETS[this.pixelPresetIndex];
-                this.pixelPass.setPixelSize(preset.size);
-                this.pixelPass.normalEdgeStrength = preset.size === 1 ? 0.14 : 0.32;
-                this.pixelPass.depthEdgeStrength = preset.size === 1 ? 0.20 : 0.42;
+                if (this.pixelPass) {
+                    this.pixelPass.setPixelSize(preset.size);
+                    this.pixelPass.normalEdgeStrength = preset.size === 1 ? 0.14 : 0.32;
+                    this.pixelPass.depthEdgeStrength = preset.size === 1 ? 0.20 : 0.42;
+                }
                 this.handleResize();
                 this.dom.pixelText.textContent = `${this.currentFps} FPS · ${preset.label}`;
                 this.dom.pixelToggle.classList.toggle('is-active', preset.size > 1);
@@ -4769,9 +4804,13 @@
                 this.camera.updateProjectionMatrix();
                 this.renderer.setPixelRatio(this.pixelRatio);
                 this.renderer.setSize(width, height);
-                this.composer.setPixelRatio(this.pixelRatio);
-                this.composer.setSize(width, height);
-                this.bloomPass.resolution.set(Math.max(1, Math.floor(width * 0.5)), Math.max(1, Math.floor(height * 0.5)));
+                if (this.useComposer && this.composer) {
+                    this.composer.setPixelRatio(this.pixelRatio);
+                    this.composer.setSize(width, height);
+                }
+                if (this.bloomPass) {
+                    this.bloomPass.resolution.set(Math.max(1, Math.floor(width * 0.5)), Math.max(1, Math.floor(height * 0.5)));
+                }
                 this.targetDist = this.getBaseCameraDistance();
                 if (this.cameraActive) this.syncHudCanvasSize();
             }
@@ -4996,15 +5035,51 @@
                 this.dom.cameraToggle.classList.toggle('is-muted', !active);
             }
 
-            enableCamera() {
-                if (this.cameraActive || this.cameraStarting) return;
-                if (typeof window.Hands !== 'function' || typeof window.Camera !== 'function') {
-                    this.updateCameraButton('手势: 键鼠模式', false);
-                    return;
+            loadExternalScript(src, timeoutMs = 12000) {
+                return new Promise((resolve, reject) => {
+                    const el = document.createElement('script');
+                    el.src = src;
+                    el.crossOrigin = 'anonymous';
+                    el.async = true;
+                    const timer = setTimeout(() => {
+                        el.remove();
+                        reject(new Error('Script load timeout: ' + src));
+                    }, timeoutMs);
+                    el.onload = () => { clearTimeout(timer); resolve(); };
+                    el.onerror = () => { clearTimeout(timer); el.remove(); reject(new Error('Script failed: ' + src)); };
+                    document.head.appendChild(el);
+                });
+            }
+
+            async ensureMediaPipeLoaded() {
+                if (typeof window.Hands === 'function' && typeof window.Camera === 'function') return true;
+                if (!this._mpLoadPromise) {
+                    this._mpLoadPromise = Promise.all([
+                        this.loadExternalScript('https://cdn.jsdelivr.net/npm/@mediapipe/camera_utils/camera_utils.js'),
+                        this.loadExternalScript('https://cdn.jsdelivr.net/npm/@mediapipe/hands/hands.js')
+                    ]).then(() => typeof window.Hands === 'function' && typeof window.Camera === 'function')
+                      .catch(() => {
+                          this._mpLoadPromise = null;
+                          return false;
+                      });
                 }
+                return this._mpLoadPromise;
+            }
+
+            async enableCamera() {
+                if (this.cameraActive || this.cameraStarting) return;
 
                 this.cameraStarting = true;
                 const sessionId = ++this.cameraSessionId;
+                this.updateCameraButton('手势: 加载中...', false);
+
+                const ready = await this.ensureMediaPipeLoaded();
+                if (sessionId !== this.cameraSessionId || this.isDisposed) return;
+                if (!ready) {
+                    this.cameraStarting = false;
+                    this.updateCameraButton(this.isMobileDevice() ? '手势: 触控模式' : '手势: 键鼠模式', false);
+                    return;
+                }
                 this.updateCameraButton('手势: 连接中...', false);
 
                 try {
@@ -5538,12 +5613,16 @@
                 }
 
                 // 5. Bloom 瞬时爆闪平滑回落
-                if (this.bloomBoost > 0.002) {
-                    this.bloomBoost *= Math.exp(-4.2 * dt);
-                    this.bloomPass.strength = this.baseBloomStrength + this.bloomBoost;
-                } else if (this.bloomPass.strength !== this.baseBloomStrength) {
+                if (this.bloomPass) {
+                    if (this.bloomBoost > 0.002) {
+                        this.bloomBoost *= Math.exp(-4.2 * dt);
+                        this.bloomPass.strength = this.baseBloomStrength + this.bloomBoost;
+                    } else if (this.bloomPass.strength !== this.baseBloomStrength) {
+                        this.bloomBoost = 0;
+                        this.bloomPass.strength = this.baseBloomStrength;
+                    }
+                } else {
                     this.bloomBoost = 0;
-                    this.bloomPass.strength = this.baseBloomStrength;
                 }
 
                 // 6. 极速跟手相机控制
@@ -5632,7 +5711,17 @@
                     }
                 }
 
-                this.composer.render();
+                if (this.useComposer && this.composer) {
+                    try {
+                        this.composer.render();
+                    } catch (err) {
+                        console.warn('Composer render failed, falling back to direct WebGL render:', err);
+                        this.useComposer = false;
+                        this.renderer.render(this.scene, this.camera);
+                    }
+                } else {
+                    this.renderer.render(this.scene, this.camera);
+                }
 
                 this.fpsFrames++;
                 const nowMs = performance.now();
@@ -5689,8 +5778,15 @@
             }
         }
 
-        const app = new PixelChristmasApp();
-        window.addEventListener('beforeunload', () => app.dispose());
+        window.__xmasBooted = true;
+        try {
+            const app = new PixelChristmasApp();
+            window.addEventListener('beforeunload', () => app.dispose());
+        } catch (err) {
+            console.error('App boot failed:', err);
+            const lt = document.getElementById('loading-text');
+            if (lt) lt.textContent = '3D 初始化失败，请刷新或更换现代浏览器（Safari / Chrome）重试';
+        }
     </script>
 </body>
 </html>
